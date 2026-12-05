@@ -2,11 +2,13 @@
  "members": [
   {
    "id": "jeroen",
-   "displayName": "Jeroen"
+   "displayName": "Jeroen",
+   "managesStock": true
   },
   {
    "id": "femke",
-   "displayName": "Femke"
+   "displayName": "Femke",
+   "managesStock": false
   }
  ],
  "meals": [
@@ -996,7 +998,7 @@
    "targetQuantity": 18,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-07",
    "estimatedEuro": 7.0,
    "store": "AH",
@@ -1010,7 +1012,7 @@
    "targetQuantity": 2,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-07",
    "estimatedEuro": 3.0,
    "store": "AH",
@@ -1024,7 +1026,7 @@
    "targetQuantity": 1,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-07",
    "estimatedEuro": 2.5,
    "store": "AH",
@@ -1038,7 +1040,7 @@
    "targetQuantity": 1,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-07",
    "estimatedEuro": 2.0,
    "store": "AH",
@@ -1052,7 +1054,7 @@
    "targetQuantity": 4,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-07",
    "estimatedEuro": 6.0,
    "store": "AH",
@@ -1066,7 +1068,7 @@
    "targetQuantity": 4,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-07",
    "estimatedEuro": 6.5,
    "store": "AH",
@@ -1080,7 +1082,7 @@
    "targetQuantity": 4,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-07",
    "estimatedEuro": 3.6,
    "store": "AH",
@@ -1094,7 +1096,7 @@
    "targetQuantity": 3,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-14",
    "estimatedEuro": 3.0,
    "store": "AH",
@@ -1108,7 +1110,7 @@
    "targetQuantity": 2,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-14",
    "estimatedEuro": 2.0,
    "store": "AH",
@@ -1122,7 +1124,7 @@
    "targetQuantity": 3,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-14",
    "estimatedEuro": 2.7,
    "store": "AH",
@@ -1136,7 +1138,7 @@
    "targetQuantity": 3,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-14",
    "estimatedEuro": 6.0,
    "store": "AH",
@@ -1150,7 +1152,7 @@
    "targetQuantity": 1,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-14",
    "estimatedEuro": 1.5,
    "store": "AH",
@@ -1164,7 +1166,7 @@
    "targetQuantity": 4,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-14",
    "estimatedEuro": 4.5,
    "store": "AH",
@@ -1178,7 +1180,7 @@
    "targetQuantity": 1,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-14",
    "estimatedEuro": 1.2,
    "store": "AH",
@@ -1192,7 +1194,7 @@
    "targetQuantity": 2,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-21",
    "estimatedEuro": 6.0,
    "store": "AH",
@@ -1206,7 +1208,7 @@
    "targetQuantity": 2,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-21",
    "estimatedEuro": 3.0,
    "store": "AH",
@@ -1220,7 +1222,7 @@
    "targetQuantity": 3,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-21",
    "estimatedEuro": 4.5,
    "store": "AH",
@@ -1234,7 +1236,7 @@
    "targetQuantity": 3,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-21",
    "estimatedEuro": 4.5,
    "store": "AH",
@@ -1248,7 +1250,7 @@
    "targetQuantity": 1,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-21",
    "estimatedEuro": 5.0,
    "store": "AH",
@@ -1262,7 +1264,7 @@
    "targetQuantity": 3,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-21",
    "estimatedEuro": 4.0,
    "store": "AH",
@@ -1276,7 +1278,7 @@
    "targetQuantity": 1,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-21",
    "estimatedEuro": 0,
    "store": "AH",
@@ -1290,7 +1292,7 @@
    "targetQuantity": 1,
    "currentQuantity": 0,
    "bestBefore": null,
-   "verifiedOn": "2026-12-05",
+   "verifiedOn": null,
    "buyInWeekOf": "2026-12-07",
    "estimatedEuro": 0,
    "store": "AH",
@@ -1407,5 +1409,205 @@
    ]
   }
  ],
- "pushSubscriptions": []
+ "pushSubscriptions": [],
+ "pantry": [
+  {
+   "id": "p-halfvolle-melk",
+   "name": "Halfvolle melk",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-karnemelk",
+   "name": "Karnemelk",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-griesmeel",
+   "name": "Griesmeel",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-bakboter",
+   "name": "Bakboter",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-bloem",
+   "name": "Bloem",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-havermout",
+   "name": "Havermout",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-rozijnen",
+   "name": "Rozijnen",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-walnoten",
+   "name": "Walnoten",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-gemengde-noten",
+   "name": "Gemengde noten",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-rode-kool-pot",
+   "name": "Rode kool (pot)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-kroepoek",
+   "name": "Kroepoek",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-volkoren-rijst",
+   "name": "Volkoren rijst",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-snacktomaatjes",
+   "name": "Snacktomaatjes",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-tomatenpuree",
+   "name": "Tomatenpuree",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-vermicelli",
+   "name": "Vermicelli",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-volkoren-pasta",
+   "name": "Volkoren pasta",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-volkoren-lasagnebladen",
+   "name": "Volkoren lasagnebladen",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-volkoren-brood",
+   "name": "Volkoren brood",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-mais-blik",
+   "name": "Mais (blik)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-goudse-kaas",
+   "name": "Goudse kaas",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-spinazie-diepvries",
+   "name": "Spinazie (diepvries)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-zomerfruit-diepvries",
+   "name": "Zomerfruit (diepvries)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-couscous",
+   "name": "Couscous",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-kikkererwten-blik",
+   "name": "Kikkererwten (blik)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-olijfolie",
+   "name": "Olijfolie",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-ui",
+   "name": "Ui",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-knoflook",
+   "name": "Knoflook",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-aardappels",
+   "name": "Aardappels",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-appels",
+   "name": "Appels",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-bananen",
+   "name": "Bananen",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-eieren",
+   "name": "Eieren",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-koffiecups",
+   "name": "Koffiecups",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-spa-rood",
+   "name": "Spa rood",
+   "inStock": true,
+   "verifiedOn": null
+  }
+ ]
 }

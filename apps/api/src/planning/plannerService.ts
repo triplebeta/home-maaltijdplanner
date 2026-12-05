@@ -1,9 +1,10 @@
-import { verifyStockItem } from "../emergencyStock/stock";
+import { assertManagesStock, setPantryItem, verifyStockItem } from "../emergencyStock/stock";
 import { PushMessage, PushNotifier } from "../notifications/pushNotifier";
 import { AddressedMessage, dailyReminders, voteCastMessage } from "../notifications/reminders";
 import { ConcurrentUpdateError, PlannerStateRepository } from "../persistence/plannerStateRepository";
 import { buildOverview, Overview } from "./overview";
 import { clearOtherMeal, recordOtherMeal } from "./override";
+import { upgradeState } from "./stateUpgrade";
 import { Member, PlannerState, StoredPushSubscription } from "./types";
 import { importWeek, WeekImport } from "./weekImport";
 import { castVote, findDay, retractVote } from "./voting";
@@ -28,11 +29,11 @@ export class PlannerService {
   ) {}
 
   async members(): Promise<Member[]> {
-    return (await this.repository.load()).state.members;
+    return (await this.load()).state.members;
   }
 
   async overview(me: Member): Promise<Overview> {
-    const { state } = await this.repository.load();
+    const { state } = await this.load();
     return buildOverview(state, me, this.clock.today());
   }
 
@@ -70,8 +71,16 @@ export class PlannerService {
   }
 
   async verifyStock(me: Member, itemId: string, currentQuantity: number, bestBefore: string | null): Promise<Overview> {
+    assertManagesStock(me);
     const today = this.clock.today();
     const state = await this.update((draft) => verifyStockItem(draft, itemId, currentQuantity, bestBefore, today));
+    return buildOverview(state, me, today);
+  }
+
+  async setPantryItem(me: Member, itemId: string, inStock: boolean): Promise<Overview> {
+    assertManagesStock(me);
+    const today = this.clock.today();
+    const state = await this.update((draft) => setPantryItem(draft, itemId, inStock, today));
     return buildOverview(state, me, today);
   }
 
@@ -89,7 +98,7 @@ export class PlannerService {
   }
 
   async sendDailyReminders(): Promise<number> {
-    const { state } = await this.repository.load();
+    const { state } = await this.load();
     const reminders = dailyReminders(state, this.clock.today());
     await this.deliver(state, reminders);
     return reminders.length;
@@ -97,7 +106,7 @@ export class PlannerService {
 
   /** Planner state for the weekly planning job; push subscriptions are left out. */
   async exportState(): Promise<Omit<PlannerState, "pushSubscriptions"> & { today: string }> {
-    const { state } = await this.repository.load();
+    const { state } = await this.load();
     const { pushSubscriptions: _omitted, ...exported } = state;
     return { ...exported, today: this.clock.today() };
   }
@@ -108,6 +117,11 @@ export class PlannerService {
     const message: PushMessage = { title: "Nieuw weekmenu", body: "Kies samen wat jullie gaan eten.", url: "/" };
     await this.deliver(state, state.members.map((member) => ({ memberId: member.id, message })));
     return week.days.length;
+  }
+
+  private async load() {
+    const loaded = await this.repository.load();
+    return { state: upgradeState(loaded.state), version: loaded.version };
   }
 
   private async deliver(state: PlannerState, messages: AddressedMessage[]): Promise<void> {
@@ -129,7 +143,7 @@ export class PlannerService {
 
   private async update(change: (draft: PlannerState) => void): Promise<PlannerState> {
     for (let attempt = 1; ; attempt += 1) {
-      const { state, version } = await this.repository.load();
+      const { state, version } = await this.load();
       change(state);
       try {
         await this.repository.save(state, version);

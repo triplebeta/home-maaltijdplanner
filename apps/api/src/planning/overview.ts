@@ -1,8 +1,8 @@
 import { fullDaysCovered, timesAvailable } from "../emergencyStock/emergencyMeals";
-import { expiringItems, REQUIRED_DAYS_COVERED, shortfall } from "../emergencyStock/stock";
+import { expiringItems, lastFullCountOn, REQUIRED_DAYS_COVERED, shortfall, stockCountIsDue } from "../emergencyStock/stock";
 import { buildShoppingList, StoreShoppingList } from "../shopping/shoppingList";
 import { agreedMealId } from "./voting";
-import { EmergencyMeal, Meal, MealOverride, Member, PlannerState, StockItem } from "./types";
+import { EmergencyMeal, Meal, MealOverride, Member, PantryItem, PlannerState, StockItem } from "./types";
 
 export interface DayOptionView {
   meal: Meal;
@@ -32,6 +32,8 @@ export interface Overview {
     stock: (StockItem & { shortfall: number })[];
     expiringSoon: StockItem[];
   };
+  pantry: PantryItem[];
+  stockCount: { canManage: boolean; lastFullCountOn: string | null; due: boolean };
 }
 
 const EXPIRY_WARNING_DAYS = 30;
@@ -77,6 +79,12 @@ export function buildOverview(state: PlannerState, me: Member, today: string): O
       meals: state.emergencyMeals.map((meal) => ({ ...meal, timesAvailable: timesAvailable(meal, state.emergencyStock) })),
       stock: state.emergencyStock.map((item) => ({ ...item, shortfall: shortfall(item) })),
       expiringSoon: expiringItems(state.emergencyStock, today, EXPIRY_WARNING_DAYS),
+    },
+    pantry: state.pantry,
+    stockCount: {
+      canManage: me.managesStock === true,
+      lastFullCountOn: lastFullCountOn(state),
+      due: stockCountIsDue(state, today),
     },
   };
 }

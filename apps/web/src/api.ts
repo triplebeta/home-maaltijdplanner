@@ -40,6 +40,7 @@ export const api = {
   backToOptions: (date: string) => call<Overview>("DELETE", `days/${date}/override`),
   verifyStock: (itemId: string, currentQuantity: number, bestBefore: string | null) =>
     call<Overview>("PUT", `stock/${itemId}`, { currentQuantity, bestBefore }),
+  setPantryItem: (itemId: string, inStock: boolean) => call<Overview>("PUT", `pantry/${itemId}`, { inStock }),
   pushPublicKey: () => call<{ publicKey: string | null }>("GET", "push/public-key"),
   subscribeToPush: (subscription: PushSubscriptionJSON) => call<null>("POST", "push/subscriptions", subscription),
 };

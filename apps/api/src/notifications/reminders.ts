@@ -1,4 +1,4 @@
-import { expiringItems } from "../emergencyStock/stock";
+import { expiringItems, stockCountIsDue } from "../emergencyStock/stock";
 import { agreedMealId, membersWithoutVote } from "../planning/voting";
 import { MemberId, PlannerState } from "../planning/types";
 import { PushMessage } from "./pushNotifier";
@@ -29,6 +29,15 @@ export function dailyReminders(state: PlannerState, today: string): AddressedMes
       reminders.push({
         memberId: member.id,
         message: { title: "Noodvoorraad bijna over datum", body: names, url: "/?tab=emergency" },
+      });
+    }
+  }
+  // Once a week at most, so an overdue count does not nag every day.
+  if (stockCountIsDue(state, today) && new Date(`${today}T00:00:00Z`).getUTCDay() === 6) {
+    for (const member of state.members.filter((candidate) => candidate.managesStock)) {
+      reminders.push({
+        memberId: member.id,
+        message: { title: "Tijd voor de voorraadtelling", body: "Loop de voorraad even na in de app.", url: "/?tab=emergency" },
       });
     }
   }

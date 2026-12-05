@@ -1,6 +1,35 @@
-import { DomainError, PlannerState, StockItem } from "../planning/types";
+import { DomainError, Member, PlannerState, StockItem } from "../planning/types";
 
 export const REQUIRED_DAYS_COVERED = 3;
+export const DAYS_BETWEEN_STOCK_COUNTS = 30;
+
+export function assertManagesStock(member: Member): void {
+  if (!member.managesStock) {
+    throw new DomainError(`Member ${member.id} is not allowed to update the stock`, "forbidden");
+  }
+}
+
+export function setPantryItem(state: PlannerState, itemId: string, inStock: boolean, verifiedOn: string): void {
+  const item = state.pantry.find((candidate) => candidate.id === itemId);
+  if (!item) throw new DomainError(`Unknown pantry item ${itemId}`, "not_found");
+  item.inStock = inStock;
+  item.verifiedOn = verifiedOn;
+}
+
+/** Date of the oldest verification across all stock; null when something was never counted. */
+export function lastFullCountOn(state: PlannerState): string | null {
+  const dates = [...state.emergencyStock, ...state.pantry].map((item) => item.verifiedOn);
+  if (dates.length === 0 || dates.some((date) => date === null)) return null;
+  return (dates as string[]).reduce((oldest, date) => (date < oldest ? date : oldest));
+}
+
+export function stockCountIsDue(state: PlannerState, today: string): boolean {
+  const lastCount = lastFullCountOn(state);
+  if (lastCount === null) return true;
+  const due = new Date(`${lastCount}T00:00:00Z`);
+  due.setUTCDate(due.getUTCDate() + DAYS_BETWEEN_STOCK_COUNTS);
+  return due.toISOString().slice(0, 10) <= today;
+}
 
 export function verifyStockItem(
   state: PlannerState,

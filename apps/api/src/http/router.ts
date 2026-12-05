@@ -33,6 +33,7 @@ const stockBody = z.object({
   currentQuantity: z.number().min(0).max(1000),
   bestBefore: isoDate.nullable(),
 });
+const pantryBody = z.object({ inStock: z.boolean() });
 const subscriptionBody = z.object({
   endpoint: z.string().url().max(1000),
   keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(200) }),
@@ -108,6 +109,8 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
         const input = stockBody.parse(body);
         return { status: 200, body: await service.verifyStock(me, id ?? "", input.currentQuantity, input.bestBefore) };
       }
+      case "PUT pantry/:id":
+        return { status: 200, body: await service.setPantryItem(me, id ?? "", pantryBody.parse(body).inStock) };
       case "GET push/:id":
         if (id !== "public-key") break;
         return { status: 200, body: { publicKey: service.pushPublicKey } };
@@ -144,7 +147,8 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
         return { status: 400, body: { error: "Invalid request", details: error.issues.map((issue) => issue.message) } };
       }
       if (error instanceof DomainError) {
-        return { status: error.kind === "not_found" ? 404 : 400, body: { error: error.message } };
+        const status = { not_found: 404, invalid: 400, forbidden: 403 }[error.kind];
+        return { status, body: { error: error.message } };
       }
       console.error("Unhandled error while handling API request", request.method, request.path, error);
       return { status: 500, body: { error: "Unexpected server error" } };

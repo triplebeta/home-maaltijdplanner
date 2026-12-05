@@ -8,6 +8,7 @@ import seed from "../seed/seed.json";
 import { buildShoppingList } from "../shopping/shoppingList";
 import { recordOtherMeal, clearOtherMeal } from "./override";
 import { PlannerService } from "./plannerService";
+import { stockCountIsDue } from "../emergencyStock/stock";
 import { PlannerState } from "./types";
 import { importWeek } from "./weekImport";
 import { agreedMealId, castVote, findDay } from "./voting";
@@ -83,6 +84,19 @@ describe("daily reminders", () => {
     const state = freshState();
     castVote(state, "2026-12-07", "jeroen", "m10");
     expect(dailyReminders(state, "2026-12-07").map((reminder) => reminder.memberId)).toEqual(["femke"]);
+    expect(dailyReminders(state, "2026-12-12").map((reminder) => reminder.message.title)).toContain("Tijd voor de voorraadtelling");
+  });
+});
+
+describe("stock count", () => {
+  it("given stock that was never counted, when checking, then a count is due until everything is verified", () => {
+    const state = freshState();
+    state.emergencyStock.forEach((item) => (item.verifiedOn = null));
+    expect(stockCountIsDue(state, "2026-12-07")).toBe(true);
+    state.emergencyStock.forEach((item) => (item.verifiedOn = "2026-12-07"));
+    state.pantry.forEach((item) => (item.verifiedOn = "2026-12-07"));
+    expect(stockCountIsDue(state, "2026-12-20")).toBe(false);
+    expect(stockCountIsDue(state, "2027-01-06")).toBe(true);
   });
 });
 
@@ -137,6 +151,13 @@ describe("http router", () => {
     expect(invalid.status).toBe(400);
     const job = await router()({ method: "POST", path: "jobs/daily-reminder", headers: { "x-job-secret": "nope" }, body: null });
     expect(job.status).toBe(401);
+    const femkeCounts = await router()({
+      method: "PUT",
+      path: "pantry/p-ui",
+      headers: principal("femke@example.org"),
+      body: { inStock: false },
+    });
+    expect(femkeCounts.status).toBe(403);
     const state = await router()({ method: "GET", path: "jobs/state", headers: { "x-job-secret": "secret" }, body: null });
     expect(state.status).toBe(200);
     expect(state.body).not.toHaveProperty("pushSubscriptions");

@@ -10,7 +10,7 @@ type Tab = "day" | "shopping" | "emergency";
 const TABS: { id: Tab; label: string }[] = [
   { id: "day", label: "Eten" },
   { id: "shopping", label: "Boodschappen" },
-  { id: "emergency", label: "Noodvoorraad" },
+  { id: "emergency", label: "Voorraad" },
 ];
 
 function initialTab(): Tab {

@@ -3,6 +3,8 @@ export type MemberId = string;
 export interface Member {
   id: MemberId;
   displayName: string;
+  /** Only this member may update stock quantities. */
+  managesStock?: boolean;
 }
 
 export interface Ingredient {
@@ -53,6 +55,14 @@ export interface StockItem {
   note: string;
 }
 
+/** Regular kitchen stock: only tracked as present or not. */
+export interface PantryItem {
+  id: string;
+  name: string;
+  inStock: boolean;
+  verifiedOn: string | null;
+}
+
 export type EmergencyMealSlot = "breakfast" | "lunch" | "dinner";
 
 export interface EmergencyMeal {
@@ -75,13 +85,14 @@ export interface PlannerState {
   days: DayPlan[];
   emergencyStock: StockItem[];
   emergencyMeals: EmergencyMeal[];
+  pantry: PantryItem[];
   pushSubscriptions: StoredPushSubscription[];
 }
 
 export class DomainError extends Error {
   constructor(
     message: string,
-    public readonly kind: "not_found" | "invalid",
+    public readonly kind: "not_found" | "invalid" | "forbidden",
   ) {
     super(message);
   }
