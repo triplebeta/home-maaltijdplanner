@@ -45,6 +45,7 @@ const recipeBody = z.object({
   note: z.string().trim().max(300),
   ingredients: z.array(z.string().trim().min(1).max(80)).max(40),
 });
+const ratingBody = z.object({ stars: z.number().int().min(1).max(5) });
 const pantryBody = z.object({ inStock: z.boolean() });
 const subscriptionBody = z.object({
   endpoint: z.string().url().max(1000),
@@ -100,7 +101,11 @@ function secretsMatch(provided: string | undefined, expected: string): boolean {
 
 export function createRouter(service: PlannerService, config: RouterConfig) {
   async function routeForMember(me: Member, method: string, segments: string[], body: unknown): Promise<ApiResponse> {
-    const [resource, id, action] = segments;
+    const [resource, id, action, subId] = segments;
+    if (method === "DELETE" && resource === "days" && action === "options" && subId) {
+      return { status: 200, body: await service.removeOption(me, isoDate.parse(id), plannedMealBody.parse({ mealId: subId }).mealId) };
+    }
+    if (segments.length > 3) return { status: 404, body: { error: `No route for ${method} /api/${segments.join("/")}` } };
     const route = `${method} ${resource ?? ""}${id ? "/:id" : ""}${action ? `/${action}` : ""}`;
     switch (route) {
       case "GET overview":
@@ -135,6 +140,8 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
         return { status: 200, body: await service.saveRecipe(me, recipeBody.parse(body)) };
       case "PUT recipes/:id":
         return { status: 200, body: await service.saveRecipe(me, recipeBody.parse(body), id) };
+      case "PUT recipes/:id/rating":
+        return { status: 200, body: await service.rateMeal(me, id ?? "", ratingBody.parse(body).stars) };
       case "PUT pantry/:id":
         return { status: 200, body: await service.setPantryItem(me, id ?? "", pantryBody.parse(body).inStock) };
       case "GET push/:id":

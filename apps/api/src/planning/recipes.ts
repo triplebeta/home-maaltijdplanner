@@ -50,7 +50,7 @@ export function saveRecipe(state: PlannerState, input: RecipeInput, mealId?: str
     estimatedTotalEuro: Math.round(ingredients.reduce((total, ingredient) => total + ingredient.estimatedEuro, 0) * 100) / 100,
     ingredients,
   };
-  if (existing) Object.assign(existing, recipe);
+  if (existing) Object.assign(existing, recipe, { ratings: existing.ratings });
   else state.meals.push(recipe);
   return recipe.id;
 }
@@ -61,4 +61,20 @@ export function planMeal(state: PlannerState, date: string, memberId: MemberId, 
   if (!state.meals.some((meal) => meal.id === mealId)) throw new DomainError(`Unknown recipe ${mealId}`, "not_found");
   if (!day.optionMealIds.includes(mealId)) day.optionMealIds.unshift(mealId);
   castVote(state, date, memberId, mealId);
+}
+
+export function rateMeal(state: PlannerState, mealId: string, memberId: MemberId, stars: number): void {
+  const meal = state.meals.find((candidate) => candidate.id === mealId);
+  if (!meal) throw new DomainError(`Unknown recipe ${mealId}`, "not_found");
+  meal.ratings = { ...meal.ratings, [memberId]: stars };
+}
+
+/** Removes a proposed meal from a day, together with the votes for it. The recipe itself is kept. */
+export function removeOption(state: PlannerState, date: string, mealId: string): void {
+  const day = findDay(state, date);
+  if (!day.optionMealIds.includes(mealId)) throw new DomainError(`Meal ${mealId} is not an option on ${date}`, "not_found");
+  day.optionMealIds = day.optionMealIds.filter((optionId) => optionId !== mealId);
+  for (const [memberId, votedMealId] of Object.entries(day.votes)) {
+    if (votedMealId === mealId) delete day.votes[memberId];
+  }
 }

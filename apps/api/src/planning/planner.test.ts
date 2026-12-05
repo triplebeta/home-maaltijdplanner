@@ -8,7 +8,7 @@ import seed from "../seed/seed.json";
 import { buildShoppingList } from "../shopping/shoppingList";
 import { recordOtherMeal, clearOtherMeal } from "./override";
 import { PlannerService } from "./plannerService";
-import { planMeal, saveRecipe } from "./recipes";
+import { planMeal, rateMeal, removeOption, saveRecipe } from "./recipes";
 import { setDaySchedule } from "./schedule";
 import { stockCountIsDue } from "../emergencyStock/stock";
 import { PlannerState } from "./types";
@@ -127,6 +127,25 @@ describe("schedule and own recipes", () => {
     expect(day.optionMealIds[0]).toBe(recipeId);
     expect(day.votes.jeroen).toBe(recipeId);
     expect(() => saveRecipe(state, { name: "erwtensoep", minutes: 1, vegetarian: false, note: "", ingredients: [] })).toThrow(/bestaat al/);
+  });
+});
+
+describe("ratings and removing options", () => {
+  it("given a rated meal, when the recipe is edited, then the rating is kept", () => {
+    const state = freshState();
+    rateMeal(state, "m10", "jeroen", 4);
+    const meal = state.meals.find((candidate) => candidate.id === "m10")!;
+    saveRecipe(state, { name: meal.name, minutes: 20, vegetarian: true, note: "", ingredients: [] }, "m10");
+    expect(meal.ratings).toEqual({ jeroen: 4 });
+  });
+
+  it("given a voted option, when it is removed, then the option and its votes are gone", () => {
+    const state = freshState();
+    castVote(state, "2026-12-07", "jeroen", "m10");
+    removeOption(state, "2026-12-07", "m10");
+    const day = findDay(state, "2026-12-07");
+    expect(day.optionMealIds).toEqual(["m02", "m13"]);
+    expect(day.votes).toEqual({});
   });
 });
 

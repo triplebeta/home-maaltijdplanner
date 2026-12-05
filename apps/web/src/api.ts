@@ -52,6 +52,8 @@ export const api = {
   planMeal: (date: string, mealId: string) => call<Overview>("PUT", `days/${date}/planned-meal`, { mealId }),
   saveRecipe: (recipe: RecipeDraft, recipeId?: string) =>
     call<Overview>(recipeId ? "PUT" : "POST", recipeId ? `recipes/${recipeId}` : "recipes", recipe),
+  rateMeal: (mealId: string, stars: number) => call<Overview>("PUT", `recipes/${mealId}/rating`, { stars }),
+  removeOption: (date: string, mealId: string) => call<Overview>("DELETE", `days/${date}/options/${mealId}`),
   verifyStock: (itemId: string, currentQuantity: number, bestBefore: string | null) =>
     call<Overview>("PUT", `stock/${itemId}`, { currentQuantity, bestBefore }),
   setPantryItem: (itemId: string, inStock: boolean) => call<Overview>("PUT", `pantry/${itemId}`, { inStock }),

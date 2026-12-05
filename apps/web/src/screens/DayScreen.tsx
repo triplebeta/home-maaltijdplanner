@@ -3,6 +3,7 @@ import { api, DayView, euro, Overview } from "../api";
 import type { Run } from "../App";
 import { DaySchedule, WeekSchedule } from "./Schedule";
 import { RecipePicker } from "./RecipePicker";
+import { Stars } from "./Stars";
 
 const SWIPE_THRESHOLD_PX = 60;
 
@@ -84,6 +85,7 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
                   </p>
                 )}
                 {option.meal.note && <p className="muted">{option.meal.note}</p>}
+                <Stars overview={overview} meal={option.meal} run={run} />
                 <div className="vote-row">
                   <span className="voters">
                     {option.votedBy.length > 0 ? `Gekozen door ${option.votedBy.map(name).join(" en ")}` : "Nog niet gekozen"}
@@ -95,6 +97,9 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
                     {mine ? "Mijn keuze ✓" : "Kies deze"}
                   </button>
                 </div>
+                <button className="link remove" onClick={() => run(() => api.removeOption(day.date, option.meal.id))}>
+                  Verwijder van deze dag
+                </button>
               </article>
             );
           })}

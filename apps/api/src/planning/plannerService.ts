@@ -4,12 +4,12 @@ import { AddressedMessage, dailyReminders, voteCastMessage } from "../notificati
 import { ConcurrentUpdateError, PlannerStateRepository } from "../persistence/plannerStateRepository";
 import { buildOverview, Overview } from "./overview";
 import { clearOtherMeal, recordOtherMeal } from "./override";
-import { planMeal, RecipeInput, saveRecipe } from "./recipes";
+import { planMeal, rateMeal, RecipeInput, removeOption, saveRecipe } from "./recipes";
 import { setDaySchedule } from "./schedule";
 import { upgradeState } from "./stateUpgrade";
 import { Member, MemberId, PlannerState, StoredPushSubscription, WorkLocation } from "./types";
 import { importWeek, WeekImport } from "./weekImport";
-import { castVote, findDay, retractVote } from "./voting";
+import { agreedMealId, castVote, findDay, retractVote } from "./voting";
 
 const MAX_UPDATE_ATTEMPTS = 3;
 
@@ -46,7 +46,7 @@ export class PlannerService {
     const others = state.members.filter((member) => member.id !== me.id);
     await this.deliver(
       state,
-      others.map((member) => ({ memberId: member.id, message: voteCastMessage(me.displayName, mealName, day.weekday) })),
+      others.map((member) => ({ memberId: member.id, message: voteCastMessage(me.displayName, mealName, day.weekday, agreedMealId(day, state.members) === mealId) })),
     );
     return buildOverview(state, me, this.clock.today());
   }
@@ -85,8 +85,18 @@ export class PlannerService {
       state,
       state.members
         .filter((member) => member.id !== me.id)
-        .map((member) => ({ memberId: member.id, message: voteCastMessage(me.displayName, mealName, day.weekday) })),
+        .map((member) => ({ memberId: member.id, message: voteCastMessage(me.displayName, mealName, day.weekday, agreedMealId(day, state.members) === mealId) })),
     );
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async rateMeal(me: Member, mealId: string, stars: number): Promise<Overview> {
+    const state = await this.update((draft) => rateMeal(draft, mealId, me.id, stars));
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async removeOption(me: Member, date: string, mealId: string): Promise<Overview> {
+    const state = await this.update((draft) => removeOption(draft, date, mealId));
     return buildOverview(state, me, this.clock.today());
   }
 

@@ -44,6 +44,8 @@ export function dailyReminders(state: PlannerState, today: string): AddressedMes
   return reminders;
 }
 
-export function voteCastMessage(voterName: string, mealName: string, weekday: string): PushMessage {
-  return { title: `${voterName} heeft gekozen voor ${weekday}`, body: mealName, url: "/" };
+export function voteCastMessage(voterName: string, mealName: string, weekday: string, agreed: boolean): PushMessage {
+  const title = agreed ? `Afgesproken voor ${weekday}` : `${voterName} heeft gekozen voor ${weekday}`;
+  const body = agreed ? mealName : `${mealName}. Kies jij ook?`;
+  return { title, body, url: "/" };
 }
