@@ -1,0 +1,126 @@
+import { verifyStockItem } from "../emergencyStock/stock";
+import { PushMessage, PushNotifier } from "../notifications/pushNotifier";
+import { AddressedMessage, dailyReminders, voteCastMessage } from "../notifications/reminders";
+import { ConcurrentUpdateError, PlannerStateRepository } from "../persistence/plannerStateRepository";
+import { buildOverview, Overview } from "./overview";
+import { clearOtherMeal, recordOtherMeal } from "./override";
+import { Member, PlannerState, StoredPushSubscription } from "./types";
+import { castVote, findDay, retractVote } from "./voting";
+
+const MAX_UPDATE_ATTEMPTS = 3;
+
+export interface Clock {
+  /** Current date in the household's time zone, as YYYY-MM-DD. */
+  today(): string;
+}
+
+export const amsterdamClock: Clock = {
+  today: () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date()),
+};
+
+/** Application service: orchestrates use cases on the planner state. */
+export class PlannerService {
+  constructor(
+    private readonly repository: PlannerStateRepository,
+    private readonly notifier: PushNotifier,
+    private readonly clock: Clock,
+  ) {}
+
+  async members(): Promise<Member[]> {
+    return (await this.repository.load()).state.members;
+  }
+
+  async overview(me: Member): Promise<Overview> {
+    const { state } = await this.repository.load();
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async vote(me: Member, date: string, mealId: string): Promise<Overview> {
+    const state = await this.update((draft) => castVote(draft, date, me.id, mealId));
+    const day = findDay(state, date);
+    const mealName = state.meals.find((meal) => meal.id === mealId)?.name ?? mealId;
+    const others = state.members.filter((member) => member.id !== me.id);
+    await this.deliver(
+      state,
+      others.map((member) => ({ memberId: member.id, message: voteCastMessage(me.displayName, mealName, day.weekday) })),
+    );
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async retractVote(me: Member, date: string): Promise<Overview> {
+    const state = await this.update((draft) => retractVote(draft, date, me.id));
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async eatSomethingElse(me: Member, date: string, description: string, emergencyMealIds: string[]): Promise<Overview> {
+    const state = await this.update((draft) => recordOtherMeal(draft, date, me.id, description, emergencyMealIds));
+    const day = findDay(state, date);
+    const message: PushMessage = { title: `${day.weekday}: we eten iets anders`, body: description, url: "/" };
+    await this.deliver(
+      state,
+      state.members.filter((member) => member.id !== me.id).map((member) => ({ memberId: member.id, message })),
+    );
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async backToOptions(me: Member, date: string): Promise<Overview> {
+    const state = await this.update((draft) => clearOtherMeal(draft, date));
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async verifyStock(me: Member, itemId: string, currentQuantity: number, bestBefore: string | null): Promise<Overview> {
+    const today = this.clock.today();
+    const state = await this.update((draft) => verifyStockItem(draft, itemId, currentQuantity, bestBefore, today));
+    return buildOverview(state, me, today);
+  }
+
+  get pushPublicKey(): string | null {
+    return this.notifier.publicKey;
+  }
+
+  async subscribeToPush(subscription: StoredPushSubscription): Promise<void> {
+    await this.update((draft) => {
+      draft.pushSubscriptions = [
+        ...draft.pushSubscriptions.filter((existing) => existing.endpoint !== subscription.endpoint),
+        subscription,
+      ];
+    });
+  }
+
+  async sendDailyReminders(): Promise<number> {
+    const { state } = await this.repository.load();
+    const reminders = dailyReminders(state, this.clock.today());
+    await this.deliver(state, reminders);
+    return reminders.length;
+  }
+
+  private async deliver(state: PlannerState, messages: AddressedMessage[]): Promise<void> {
+    const expiredEndpoints: string[] = [];
+    for (const { memberId, message } of messages) {
+      for (const subscription of state.pushSubscriptions.filter((candidate) => candidate.memberId === memberId)) {
+        const stillValid = await this.notifier.send(subscription, message);
+        if (!stillValid) expiredEndpoints.push(subscription.endpoint);
+      }
+    }
+    if (expiredEndpoints.length > 0) {
+      await this.update((draft) => {
+        draft.pushSubscriptions = draft.pushSubscriptions.filter(
+          (subscription) => !expiredEndpoints.includes(subscription.endpoint),
+        );
+      });
+    }
+  }
+
+  private async update(change: (draft: PlannerState) => void): Promise<PlannerState> {
+    for (let attempt = 1; ; attempt += 1) {
+      const { state, version } = await this.repository.load();
+      change(state);
+      try {
+        await this.repository.save(state, version);
+        return state;
+      } catch (error) {
+        if (!(error instanceof ConcurrentUpdateError) || attempt >= MAX_UPDATE_ATTEMPTS) throw error;
+      }
+    }
+  }
+}

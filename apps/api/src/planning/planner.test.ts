@@ -1,0 +1,121 @@
+import { describe, expect, it } from "vitest";
+import { fullDaysCovered, timesAvailable } from "../emergencyStock/emergencyMeals";
+import { createRouter } from "../http/router";
+import { DisabledPushNotifier } from "../notifications/pushNotifier";
+import { dailyReminders } from "../notifications/reminders";
+import { LoadedState, PlannerStateRepository } from "../persistence/plannerStateRepository";
+import seed from "../seed/seed.json";
+import { buildShoppingList } from "../shopping/shoppingList";
+import { recordOtherMeal, clearOtherMeal } from "./override";
+import { PlannerService } from "./plannerService";
+import { PlannerState } from "./types";
+import { agreedMealId, castVote, findDay } from "./voting";
+
+const freshState = (): PlannerState => structuredClone(seed) as PlannerState;
+const fullyStocked = (): PlannerState => {
+  const state = freshState();
+  state.emergencyStock.forEach((item) => (item.currentQuantity = item.targetQuantity));
+  return state;
+};
+
+class InMemoryRepository implements PlannerStateRepository {
+  constructor(private state: PlannerState) {}
+  async load(): Promise<LoadedState> {
+    return { state: structuredClone(this.state), version: "1" };
+  }
+  async save(state: PlannerState): Promise<void> {
+    this.state = state;
+  }
+}
+
+describe("voting", () => {
+  it("given both members pick the same meal, when checking agreement, then that meal is agreed", () => {
+    const state = freshState();
+    castVote(state, "2026-12-07", "jeroen", "m10");
+    expect(agreedMealId(findDay(state, "2026-12-07"), state.members)).toBeNull();
+    castVote(state, "2026-12-07", "femke", "m10");
+    expect(agreedMealId(findDay(state, "2026-12-07"), state.members)).toBe("m10");
+  });
+
+  it("given a meal that is not an option, when voting, then the vote is rejected", () => {
+    expect(() => castVote(freshState(), "2026-12-07", "jeroen", "m01")).toThrow(/not an option/);
+  });
+});
+
+describe("emergency stock", () => {
+  it("given an empty stock, when checking coverage, then zero days are covered", () => {
+    expect(fullDaysCovered(freshState())).toBe(0);
+  });
+
+  it("given the target stock, when checking coverage, then three full days are covered", () => {
+    const state = fullyStocked();
+    expect(fullDaysCovered(state)).toBe(3);
+    const tunaSalad = state.emergencyMeals.find((meal) => meal.id === "e03")!;
+    expect(timesAvailable(tunaSalad, state.emergencyStock)).toBe(2);
+  });
+
+  it("given an emergency meal is eaten instead, when recorded and undone, then stock is consumed and restored", () => {
+    const state = fullyStocked();
+    const tuna = state.emergencyStock.find((item) => item.id === "blik-tonijn")!;
+    recordOtherMeal(state, "2026-12-08", "femke", "Tonijnsalade uit de voorraad", ["e03", "e03"]);
+    expect(tuna.currentQuantity).toBe(0);
+    expect(fullDaysCovered(state)).toBe(2);
+    clearOtherMeal(state, "2026-12-08");
+    expect(tuna.currentQuantity).toBe(4);
+  });
+});
+
+describe("shopping list", () => {
+  it("given an agreed meal and empty stock, when building the list, then meal items and due stock are included", () => {
+    const state = freshState();
+    castVote(state, "2026-12-07", "jeroen", "m10");
+    castVote(state, "2026-12-07", "femke", "m10");
+    const lines = buildShoppingList(state, "2026-12-05", "2026-12-13").flatMap((store) => store.lines);
+    expect(lines.some((line) => line.item === "kokosmelk blik")).toBe(true);
+    expect(lines.some((line) => line.item.includes("Drinkwater"))).toBe(true);
+    expect(lines.some((line) => line.item.includes("Gemengde noten"))).toBe(false);
+  });
+});
+
+describe("daily reminders", () => {
+  it("given one member has not voted today, when building reminders, then only that member is reminded", () => {
+    const state = freshState();
+    castVote(state, "2026-12-07", "jeroen", "m10");
+    expect(dailyReminders(state, "2026-12-07").map((reminder) => reminder.memberId)).toEqual(["femke"]);
+  });
+});
+
+describe("http router", () => {
+  const router = () =>
+    createRouter(
+      new PlannerService(new InMemoryRepository(freshState()), new DisabledPushNotifier(), { today: () => "2026-12-07" }),
+      { identity: { memberByEmail: { "femke@example.org": "femke" }, allowDevHeader: false }, jobSecret: "secret" },
+    );
+  const principal = (email: string) => ({
+    "x-ms-client-principal": Buffer.from(JSON.stringify({ userDetails: email })).toString("base64"),
+  });
+
+  it("given an unknown account, when requesting the overview, then access is forbidden", async () => {
+    const response = await router()({ method: "GET", path: "overview", headers: principal("x@example.org"), body: null });
+    expect(response.status).toBe(403);
+  });
+
+  it("given a household member, when voting, then the overview shows the vote", async () => {
+    const response = await router()({
+      method: "PUT",
+      path: "days/2026-12-07/vote",
+      headers: principal("Femke@example.org"),
+      body: { mealId: "m10" },
+    });
+    expect(response.status).toBe(200);
+    const overview = response.body as { days: { options: { votedBy: string[] }[] }[] };
+    expect(overview.days[0]?.options[0]?.votedBy).toEqual(["femke"]);
+  });
+
+  it("given an invalid body or a wrong job secret, when calling, then the request is rejected", async () => {
+    const invalid = await router()({ method: "PUT", path: "days/2026-12-07/vote", headers: principal("femke@example.org"), body: {} });
+    expect(invalid.status).toBe(400);
+    const job = await router()({ method: "POST", path: "jobs/daily-reminder", headers: { "x-job-secret": "nope" }, body: null });
+    expect(job.status).toBe(401);
+  });
+});

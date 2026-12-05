@@ -1,0 +1,48 @@
+import type { Overview } from "../../api/src/planning/overview";
+
+export type { Overview };
+export type DayView = Overview["days"][number];
+
+const DEV_MEMBER_KEY = "dev-member";
+
+export function devMember(): string {
+  return localStorage.getItem(DEV_MEMBER_KEY) ?? "jeroen";
+}
+
+export function setDevMember(memberId: string): void {
+  localStorage.setItem(DEV_MEMBER_KEY, memberId);
+}
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (import.meta.env.DEV) headers["x-dev-member"] = devMember();
+  const response = await fetch(`/api/${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (response.status === 401) {
+    window.location.href = "/.auth/login/aad";
+  }
+  if (!response.ok) {
+    const problem = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(problem?.error ?? `Serverfout (${response.status})`);
+  }
+  return (response.status === 204 ? null : await response.json()) as T;
+}
+
+export const api = {
+  overview: () => call<Overview>("GET", "overview"),
+  vote: (date: string, mealId: string) => call<Overview>("PUT", `days/${date}/vote`, { mealId }),
+  retractVote: (date: string) => call<Overview>("DELETE", `days/${date}/vote`),
+  eatSomethingElse: (date: string, description: string, emergencyMealIds: string[]) =>
+    call<Overview>("PUT", `days/${date}/override`, { description, emergencyMealIds }),
+  backToOptions: (date: string) => call<Overview>("DELETE", `days/${date}/override`),
+  verifyStock: (itemId: string, currentQuantity: number, bestBefore: string | null) =>
+    call<Overview>("PUT", `stock/${itemId}`, { currentQuantity, bestBefore }),
+  pushPublicKey: () => call<{ publicKey: string | null }>("GET", "push/public-key"),
+  subscribeToPush: (subscription: PushSubscriptionJSON) => call<null>("POST", "push/subscriptions", subscription),
+};
+
+export const euro = (amount: number): string =>
+  new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(amount);
