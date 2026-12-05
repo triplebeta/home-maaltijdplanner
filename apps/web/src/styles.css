@@ -168,3 +168,18 @@ button.link.target.missing { color: var(--red); }
 .target-form label { margin-top: 0.5rem; }
 .target-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.7rem; }
 .count-row .target-form { box-shadow: none; background: var(--paper); margin: 0.6rem 0 0; animation: fade 0.2s ease-out both; }
+
+/* Compact meal cards and shopping pills. */
+.card { padding: 0.75rem 0.85rem; }
+.vote-row { margin-top: 0.35rem; }
+.vote-row .stars { margin-top: 0; }
+.stars button { font-size: 1.55rem; }
+.card-footer { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin-top: 0.3rem; }
+button.link.remove { padding: 0; }
+.pill { display: inline-block; margin-right: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: #e9e6dc; color: #55594f; font-size: 0.75rem; font-weight: 600; vertical-align: 0.08em; }
+.pill.today { background: var(--green-soft); color: var(--green-deep); }
+.pill.stock { background: #fff1d6; color: #8a5a00; }
+.pill.warn { background: var(--red-soft); color: var(--red); white-space: normal; }
+.emergency-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.4rem; }
+.emergency-choice .chip { flex: 0 0 auto; min-height: 2rem; font-size: 0.82rem; }
+.chip.neutral { border-color: #c9c6ba; background: white; color: var(--ink); }

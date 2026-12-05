@@ -1,4 +1,10 @@
-import { euro, Overview } from "../api";
+import { dayLabel, euro, Overview } from "../api";
+
+function pillClass(neededOn: string | null, today: string): string {
+  if (neededOn === null) return "pill stock";
+  if (neededOn <= today) return "pill today";
+  return "pill";
+}
 
 export function ShoppingScreen({ overview }: { overview: Overview }) {
   const total = overview.shopping.reduce((sum, store) => sum + store.estimatedTotalEuro, 0);
@@ -18,8 +24,15 @@ export function ShoppingScreen({ overview }: { overview: Overview }) {
             {store.lines.map((line, position) => (
               <li key={`${line.item}-${position}`}>
                 <span>
+                  <span className={pillClass(line.neededOn, overview.today)}>
+                    {line.neededOn ? dayLabel(line.neededOn, overview.today) : "Noodvoorraad"}
+                  </span>
                   {line.item}
-                  <small>{line.reason}</small>
+                  <small>
+                    {line.neededOn
+                      ? `${line.reason} · houdbaar tot minimaal ${new Date(`${line.neededOn}T12:00:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}`
+                      : "Kies de langste houdbaarheid"}
+                  </small>
                 </span>
                 <span>{line.estimatedEuro > 0 ? euro(line.estimatedEuro) : ""}</span>
               </li>

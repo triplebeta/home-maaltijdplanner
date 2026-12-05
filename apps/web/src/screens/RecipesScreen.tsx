@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, Overview, Recipe, RecipeDraft } from "../api";
+import { EmergencyChoice } from "./EmergencyChoice";
 import type { Run } from "../App";
 import { Stars } from "./Stars";
 
@@ -36,6 +37,7 @@ export function RecipesScreen({ overview, run }: { overview: Overview; run: Run 
               {recipe.minutes} min{recipe.vegetarian ? " · vega" : ""} · {recipe.ingredients.map((ingredient) => ingredient.item).join(", ") || "geen ingrediënten"}
             </p>
             <Stars overview={overview} meal={recipe} run={run} />
+            <EmergencyChoice recipe={recipe} run={run} />
           </div>
           <button className="ghost" onClick={() => setEditing(recipe)}>Wijzig</button>
         </article>

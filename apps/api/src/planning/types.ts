@@ -23,6 +23,8 @@ export interface Meal {
   ingredients: Ingredient[];
   /** Stars (1 to 5) given by each member after eating the meal. */
   ratings?: Record<MemberId, number>;
+  /** Chosen by the household as a meal for emergencies. */
+  emergencyChoice?: boolean;
 }
 
 export interface MealOverride {

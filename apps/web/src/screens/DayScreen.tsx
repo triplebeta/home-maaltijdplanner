@@ -86,11 +86,8 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
                   </p>
                 )}
                 {option.meal.note && <p className="muted">{option.meal.note}</p>}
-                <Stars overview={overview} meal={option.meal} run={run} />
                 <div className="vote-row">
-                  <span className="voters">
-                    {option.votedBy.length > 0 ? `Gekozen door ${option.votedBy.map(name).join(" en ")}` : ""}
-                  </span>
+                  <Stars overview={overview} meal={option.meal} run={run} />
                   <button
                     className={mine ? "primary active" : "primary"}
                     onClick={() => run(() => (mine ? api.retractVote(day.date) : api.vote(day.date, option.meal.id)))}
@@ -98,9 +95,12 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
                     {mine ? "Mijn keuze ✓" : "Kies deze"}
                   </button>
                 </div>
-                <button className="link remove" onClick={() => run(() => api.removeOption(day.date, option.meal.id))}>
-                  Verwijder dit maaltijdvoorstel
-                </button>
+                <div className="card-footer">
+                  <button className="link remove" onClick={() => run(() => api.removeOption(day.date, option.meal.id))}>
+                    Verwijder dit maaltijdvoorstel
+                  </button>
+                  {option.votedBy.length > 0 && <span className="voters">Gekozen door {option.votedBy.map(name).join(" en ")}</span>}
+                </div>
               </article>
             );
           })}

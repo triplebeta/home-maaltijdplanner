@@ -4,7 +4,7 @@ import { AddressedMessage, dailyReminders, voteCastMessage } from "../notificati
 import { ConcurrentUpdateError, PlannerStateRepository } from "../persistence/plannerStateRepository";
 import { buildOverview, Overview } from "./overview";
 import { clearOtherMeal, recordOtherMeal } from "./override";
-import { clearRating, planMeal, rateMeal, RecipeInput, removeOption, saveRecipe } from "./recipes";
+import { chooseForEmergencies, clearRating, planMeal, rateMeal, RecipeInput, removeOption, saveRecipe } from "./recipes";
 import { setDaySchedule } from "./schedule";
 import { upgradeState } from "./stateUpgrade";
 import { Member, MemberId, PlannerState, StoredPushSubscription, WorkLocation } from "./types";
@@ -97,6 +97,11 @@ export class PlannerService {
 
   async clearRating(me: Member, mealId: string): Promise<Overview> {
     const state = await this.update((draft) => clearRating(draft, mealId, me.id));
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async chooseForEmergencies(me: Member, mealId: string, chosen: boolean): Promise<Overview> {
+    const state = await this.update((draft) => chooseForEmergencies(draft, mealId, chosen));
     return buildOverview(state, me, this.clock.today());
   }
 

@@ -50,7 +50,7 @@ export function saveRecipe(state: PlannerState, input: RecipeInput, mealId?: str
     estimatedTotalEuro: Math.round(ingredients.reduce((total, ingredient) => total + ingredient.estimatedEuro, 0) * 100) / 100,
     ingredients,
   };
-  if (existing) Object.assign(existing, recipe, { ratings: existing.ratings });
+  if (existing) Object.assign(existing, recipe, { ratings: existing.ratings, emergencyChoice: existing.emergencyChoice });
   else state.meals.push(recipe);
   return recipe.id;
 }
@@ -83,4 +83,10 @@ export function removeOption(state: PlannerState, date: string, mealId: string):
   for (const [memberId, votedMealId] of Object.entries(day.votes)) {
     if (votedMealId === mealId) delete day.votes[memberId];
   }
+}
+
+export function chooseForEmergencies(state: PlannerState, mealId: string, chosen: boolean): void {
+  const meal = state.meals.find((candidate) => candidate.id === mealId);
+  if (!meal) throw new DomainError(`Unknown recipe ${mealId}`, "not_found");
+  meal.emergencyChoice = chosen;
 }

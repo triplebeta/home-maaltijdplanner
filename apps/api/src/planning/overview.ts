@@ -1,3 +1,4 @@
+import { emergencySuitability, EmergencySuitability } from "../emergencyStock/emergencySuitability";
 import { fullDaysCovered, timesAvailable } from "../emergencyStock/emergencyMeals";
 import { expiringItems, lastFullCountOn, REQUIRED_DAYS_COVERED, shortfall, stockCountIsDue } from "../emergencyStock/stock";
 import { buildShoppingList, StoreShoppingList } from "../shopping/shoppingList";
@@ -5,8 +6,10 @@ import { membersEating, workLocationOf } from "./schedule";
 import { agreedMealId } from "./voting";
 import { EmergencyMeal, Meal, MealOverride, Member, PantryItem, PlannerState, StockItem, WorkLocation } from "./types";
 
+export type RecipeView = Meal & { emergency: EmergencySuitability };
+
 export interface DayOptionView {
-  meal: Meal;
+  meal: RecipeView;
   votedBy: string[];
   missingEuro: number;
 }
@@ -28,7 +31,7 @@ export interface Overview {
   members: Member[];
   today: string;
   days: DayView[];
-  recipes: Meal[];
+  recipes: RecipeView[];
   shopping: StoreShoppingList[];
   emergency: {
     daysCovered: number;
@@ -51,7 +54,8 @@ function endOfWeek(today: string): string {
 }
 
 export function buildOverview(state: PlannerState, me: Member, today: string): Overview {
-  const mealsById = new Map(state.meals.map((meal) => [meal.id, meal]));
+  const recipes = state.meals.map((meal): RecipeView => ({ ...meal, emergency: emergencySuitability(meal, state.emergencyStock) }));
+  const mealsById = new Map(recipes.map((meal) => [meal.id, meal]));
   const days = state.days.map((day): DayView => ({
     date: day.date,
     weekday: day.weekday,
@@ -80,7 +84,7 @@ export function buildOverview(state: PlannerState, me: Member, today: string): O
     members: state.members,
     today,
     days,
-    recipes: [...state.meals].sort((left, right) => left.name.localeCompare(right.name, "nl")),
+    recipes: [...recipes].sort((left, right) => left.name.localeCompare(right.name, "nl")),
     shopping: buildShoppingList(state, today, endOfWeek(today)),
     emergency: {
       daysCovered: fullDaysCovered(state),

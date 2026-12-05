@@ -60,6 +60,8 @@ export const api = {
     call<Overview>(recipeId ? "PUT" : "POST", recipeId ? `recipes/${recipeId}` : "recipes", recipe),
   rateMeal: (mealId: string, stars: number) => call<Overview>("PUT", `recipes/${mealId}/rating`, { stars }),
   clearRating: (mealId: string) => call<Overview>("DELETE", `recipes/${mealId}/rating`),
+  chooseForEmergencies: (mealId: string, chosen: boolean) =>
+    call<Overview>("PUT", `recipes/${mealId}/emergency`, { chosen }),
   removeOption: (date: string, mealId: string) => call<Overview>("DELETE", `days/${date}/options/${mealId}`),
   addStockItem: (target: StockTarget) => call<Overview>("POST", "stock", target),
   changeStockTarget: (itemId: string, target: StockTarget) => call<Overview>("PUT", `stock/${itemId}/target`, target),
@@ -72,3 +74,11 @@ export const api = {
 
 export const euro = (amount: number): string =>
   new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(amount);
+
+/** "Vandaag", "Morgen" or a short date, relative to the household's today. */
+export function dayLabel(date: string, today: string): string {
+  const days = Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
+  if (days === 0) return "Vandaag";
+  if (days === 1) return "Morgen";
+  return new Date(`${date}T12:00:00`).toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
+}

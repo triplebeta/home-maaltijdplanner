@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { euro, Overview } from "../api";
 import type { Run } from "../App";
+import { EmergencyChoice } from "./EmergencyChoice";
 import { StockCount } from "./StockCount";
 
 const SLOT_LABELS = { breakfast: "Ontbijt", lunch: "Lunch", dinner: "Diner" } as const;
@@ -36,6 +37,20 @@ export function EmergencyScreen({ overview, run }: { overview: Overview; run: Ru
           <span className={meal.timesAvailable > 0 ? "count good" : "count bad"}>{meal.timesAvailable}×</span>
         </article>
       ))}
+
+      <h3>Jullie noodrecepten</h3>
+      {overview.recipes.filter((recipe) => recipe.emergencyChoice).length === 0 && (
+        <p className="muted">Nog geen recepten gekozen. Bij Recepten staat een label bij gerechten die geschikt zijn.</p>
+      )}
+      {overview.recipes
+        .filter((recipe) => recipe.emergencyChoice)
+        .map((recipe) => (
+          <article key={recipe.id} className="card">
+            <strong>{recipe.name}</strong>
+            <p className="muted">{recipe.ingredients.map((ingredient) => ingredient.item).join(", ")}</p>
+            <EmergencyChoice recipe={recipe} run={run} />
+          </article>
+        ))}
 
       {stockCount}
     </section>

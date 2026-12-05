@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { emergencySuitability } from "../emergencyStock/emergencySuitability";
 import { fullDaysCovered, timesAvailable } from "../emergencyStock/emergencyMeals";
 import { createRouter } from "../http/router";
 import { DisabledPushNotifier } from "../notifications/pushNotifier";
@@ -160,6 +161,36 @@ describe("own stock items", () => {
     changeStockTarget(state, itemId, { name: "Kaarsen", unit: "pak", targetQuantity: 3 });
     expect(state.emergencyStock.find((item) => item.id === itemId)).toMatchObject({ unit: "pak", targetQuantity: 3 });
     expect(() => addStockItem(state, { name: "kaarsen", unit: "doos", targetQuantity: 1 }, "2026-12-05")).toThrow(/staat al/);
+  });
+});
+
+describe("emergency suitability", () => {
+  it("given a recipe with only emergency stock products, when checked, then it suits an emergency", () => {
+    const state = freshState();
+    const id = saveRecipe(state, { name: "Tonijnsalade", minutes: 5, vegetarian: false, note: "", ingredients: ["2 blikken tonijn", "1 blik mais", "kikkererwten"] });
+    const recipe = state.meals.find((meal) => meal.id === id)!;
+    expect(emergencySuitability(recipe, state.emergencyStock)).toEqual({ suitable: true, notInStock: [] });
+  });
+
+  it("given a recipe with fresh or to-be-cooked products, when checked, then those are reported", () => {
+    const state = freshState();
+    const curry = state.meals.find((meal) => meal.id === "m16")!;
+    const result = emergencySuitability(curry, state.emergencyStock);
+    expect(result.suitable).toBe(false);
+    expect(result.notInStock).toContain("volkoren pasta");
+  });
+});
+
+describe("shopping order", () => {
+  it("given meals on two days, when building the list, then lines are ordered by use date with stock last", () => {
+    const state = freshState();
+    for (const [date, mealId] of [["2026-12-08", "m06"], ["2026-12-07", "m10"]] as const) {
+      castVote(state, date, "jeroen", mealId);
+      castVote(state, date, "femke", mealId);
+    }
+    const dates = buildShoppingList(state, "2026-12-05", "2026-12-13").flatMap((store) => store.lines.map((line) => line.neededOn));
+    expect(dates.slice(0, 3)).toEqual(["2026-12-07", "2026-12-07", "2026-12-08"]);
+    expect(dates.at(-1)).toBeNull();
   });
 });
 

@@ -6,6 +6,8 @@ export interface ShoppingLine {
   item: string;
   estimatedEuro: number;
   reason: string;
+  /** Date the product is used; null for stock that has no planned use. */
+  neededOn: string | null;
 }
 
 export interface StoreShoppingList {
@@ -34,7 +36,8 @@ export function buildShoppingList(state: PlannerState, fromDate: string, stockDu
       add(ingredient.store, {
         item: ingredient.item,
         estimatedEuro: ingredient.estimatedEuro,
-        reason: `${day.weekday}: ${meal.name}`,
+        reason: meal.name,
+        neededOn: day.date,
       });
     }
   }
@@ -46,12 +49,16 @@ export function buildShoppingList(state: PlannerState, fromDate: string, stockDu
       item: `${missingQuantity} ${item.unit} ${item.name}`,
       estimatedEuro: roundEuro((item.estimatedEuro / item.targetQuantity) * missingQuantity),
       reason: "noodvoorraad",
+      neededOn: null,
     });
   }
 
+  // Soonest use first; stock without a planned use comes last.
+  const byUseDate = (left: ShoppingLine, right: ShoppingLine) =>
+    (left.neededOn ?? "9999").localeCompare(right.neededOn ?? "9999");
   return [...byStore.entries()].map(([store, lines]) => ({
     store,
-    lines,
+    lines: [...lines].sort(byUseDate),
     estimatedTotalEuro: roundEuro(lines.reduce((total, line) => total + line.estimatedEuro, 0)),
   }));
 }

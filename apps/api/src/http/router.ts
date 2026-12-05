@@ -51,6 +51,7 @@ const stockTargetBody = z.object({
   unit: z.string().trim().min(1).max(20),
   targetQuantity: z.number().positive().max(1000),
 });
+const emergencyChoiceBody = z.object({ chosen: z.boolean() });
 const pantryBody = z.object({ inStock: z.boolean() });
 const subscriptionBody = z.object({
   endpoint: z.string().url().max(1000),
@@ -147,6 +148,8 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
         return { status: 200, body: await service.saveRecipe(me, recipeBody.parse(body), id) };
       case "PUT recipes/:id/rating":
         return { status: 200, body: await service.rateMeal(me, id ?? "", ratingBody.parse(body).stars) };
+      case "PUT recipes/:id/emergency":
+        return { status: 200, body: await service.chooseForEmergencies(me, id ?? "", emergencyChoiceBody.parse(body).chosen) };
       case "DELETE recipes/:id/rating":
         return { status: 200, body: await service.clearRating(me, id ?? "") };
       case "POST stock":
