@@ -34,18 +34,7 @@ only honoured when `DEV_AUTH=true`).
 
 ## Deployment (Azure Static Web Apps)
 
-Not deployed yet. Intended setup:
-
-1. Create a Static Web App with app location `apps/web`, output `dist`, API location `apps/api`.
-2. Restrict sign-in to your Entra ID tenant (custom `aad` provider on the Standard plan, or invite-only roles on Free).
-3. Application settings:
-
-| Setting | Purpose |
-|---|---|
-| `PLANNER_STORAGE_CONNECTION_STRING` | Storage account for the state blob |
-| `MEMBER_EMAILS` | `jeroen=<sign-in name>,femke=<sign-in name>` |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push keys (`npx web-push generate-vapid-keys`), subject is a `mailto:` address |
-| `JOB_SECRET` | Shared secret for `POST /api/jobs/daily-reminder` |
+See [docs/deployment.md](docs/deployment.md) for the one-time Azure setup; `infra/main.bicep` creates the resources.
 
 Static Web Apps managed functions only support HTTP triggers, so the daily reminder is an HTTP endpoint
 meant to be called by a scheduler (for example a GitHub Actions cron) with the `x-job-secret` header.
