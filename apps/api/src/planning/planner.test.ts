@@ -8,7 +8,7 @@ import seed from "../seed/seed.json";
 import { buildShoppingList } from "../shopping/shoppingList";
 import { recordOtherMeal, clearOtherMeal } from "./override";
 import { PlannerService } from "./plannerService";
-import { planMeal, rateMeal, removeOption, saveRecipe } from "./recipes";
+import { clearRating, planMeal, rateMeal, removeOption, saveRecipe } from "./recipes";
 import { setDaySchedule } from "./schedule";
 import { stockCountIsDue } from "../emergencyStock/stock";
 import { PlannerState } from "./types";
@@ -137,6 +137,8 @@ describe("ratings and removing options", () => {
     const meal = state.meals.find((candidate) => candidate.id === "m10")!;
     saveRecipe(state, { name: meal.name, minutes: 20, vegetarian: true, note: "", ingredients: [] }, "m10");
     expect(meal.ratings).toEqual({ jeroen: 4 });
+    clearRating(state, "m10", "jeroen");
+    expect(meal.ratings).toEqual({});
   });
 
   it("given a voted option, when it is removed, then the option and its votes are gone", () => {

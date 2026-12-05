@@ -142,6 +142,8 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
         return { status: 200, body: await service.saveRecipe(me, recipeBody.parse(body), id) };
       case "PUT recipes/:id/rating":
         return { status: 200, body: await service.rateMeal(me, id ?? "", ratingBody.parse(body).stars) };
+      case "DELETE recipes/:id/rating":
+        return { status: 200, body: await service.clearRating(me, id ?? "") };
       case "PUT pantry/:id":
         return { status: 200, body: await service.setPantryItem(me, id ?? "", pantryBody.parse(body).inStock) };
       case "GET push/:id":

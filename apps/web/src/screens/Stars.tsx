@@ -16,9 +16,10 @@ export function Stars({ overview, meal, run }: { overview: Overview; meal: Recip
           <button
             key={value}
             className={value <= mine ? "on" : ""}
-            aria-label={`${value} ${value === 1 ? "ster" : "sterren"}`}
+            style={{ animationDelay: `${value * 30}ms` }}
+            aria-label={value === mine ? "Waardering wissen" : `${value} ${value === 1 ? "ster" : "sterren"}`}
             aria-pressed={value === mine}
-            onClick={() => run(() => api.rateMeal(meal.id, value))}
+            onClick={() => run(() => (value === mine ? api.clearRating(meal.id) : api.rateMeal(meal.id, value)))}
           >
             ★
           </button>

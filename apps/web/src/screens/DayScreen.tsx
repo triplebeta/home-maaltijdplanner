@@ -50,6 +50,7 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
         <button aria-label="Volgende dag" disabled={index === overview.days.length - 1} onClick={() => move(1)}>›</button>
       </div>
 
+      <div key={day.date} className="day-content">
       <DaySchedule overview={overview} day={day} run={run} />
       <button className="link" onClick={() => setShowWeek((shown) => !shown)}>
         {showWeek ? "Weekrooster sluiten" : "Weekrooster aanpassen"}
@@ -88,7 +89,7 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
                 <Stars overview={overview} meal={option.meal} run={run} />
                 <div className="vote-row">
                   <span className="voters">
-                    {option.votedBy.length > 0 ? `Gekozen door ${option.votedBy.map(name).join(" en ")}` : "Nog niet gekozen"}
+                    {option.votedBy.length > 0 ? `Gekozen door ${option.votedBy.map(name).join(" en ")}` : ""}
                   </span>
                   <button
                     className={mine ? "primary active" : "primary"}
@@ -98,7 +99,7 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
                   </button>
                 </div>
                 <button className="link remove" onClick={() => run(() => api.removeOption(day.date, option.meal.id))}>
-                  Verwijder van deze dag
+                  Verwijder dit maaltijdvoorstel
                 </button>
               </article>
             );
@@ -113,6 +114,7 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
           <OtherMealForm overview={overview} day={day} run={run} />
         </>
       )}
+      </div>
     </section>
   );
 }

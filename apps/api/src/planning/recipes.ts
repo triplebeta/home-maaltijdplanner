@@ -69,6 +69,12 @@ export function rateMeal(state: PlannerState, mealId: string, memberId: MemberId
   meal.ratings = { ...meal.ratings, [memberId]: stars };
 }
 
+export function clearRating(state: PlannerState, mealId: string, memberId: MemberId): void {
+  const meal = state.meals.find((candidate) => candidate.id === mealId);
+  if (!meal) throw new DomainError(`Unknown recipe ${mealId}`, "not_found");
+  if (meal.ratings) delete meal.ratings[memberId];
+}
+
 /** Removes a proposed meal from a day, together with the votes for it. The recipe itself is kept. */
 export function removeOption(state: PlannerState, date: string, mealId: string): void {
   const day = findDay(state, date);
