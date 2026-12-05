@@ -1,6 +1,6 @@
 # home-maaltijdplanner
 
-Meal planner PWA for a two-person household. Each day shows three dinner options; both members vote,
+Meal planner PWA for a two-person household. Each day shows a varied stack of dinner proposals that both members swipe through until they match,
 and the app tracks missing groceries, estimated cost and an emergency stock that must cover three days
 without power or running water.
 
@@ -8,7 +8,7 @@ without power or running water.
 
 ```
 apps/api   TypeScript API (Azure Functions v4 adapter + plain Node dev server)
-  src/planning         meals, day plans, voting, "we eat something else", application service
+  src/planning         meals, day plans, swiping and matching, "we eat something else", application service
   src/emergencyStock   stock items, emergency meals, coverage calculation
   src/shopping         shopping list per store
   src/notifications    web push and reminders

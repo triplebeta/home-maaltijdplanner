@@ -4,7 +4,13 @@ export type { Overview };
 export type DayView = Overview["days"][number];
 export type CookingTime = DayView["availableCookingTime"];
 
+export type DayOption = DayView["options"][number];
 export type Recipe = Overview["recipes"][number];
+
+/** An ingredient as one line of text, with its quantity for two people in front. */
+export function ingredientLine(ingredient: Recipe["ingredients"][number]): string {
+  return ingredient.quantity ? `${ingredient.quantity} ${ingredient.item}` : ingredient.item;
+}
 export interface RecipeDraft {
   name: string;
   minutes: number;
@@ -49,18 +55,19 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 
 export const api = {
   overview: () => call<Overview>("GET", "overview"),
-  vote: (date: string, mealId: string) => call<Overview>("PUT", `days/${date}/vote`, { mealId }),
-  retractVote: (date: string) => call<Overview>("DELETE", `days/${date}/vote`),
+  swipe: (date: string, mealId: string, approved: boolean) =>
+    call<Overview>("PUT", `days/${date}/swipe`, { mealId, approved }),
+  resetSwipes: (date: string) => call<Overview>("DELETE", `days/${date}/swipes`),
   eatSomethingElse: (date: string, description: string, emergencyMealIds: string[]) =>
     call<Overview>("PUT", `days/${date}/override`, { description, emergencyMealIds }),
   backToOptions: (date: string) => call<Overview>("DELETE", `days/${date}/override`),
   setSchedule: (date: string, cookingTime: Record<string, CookingTime>, absentMemberIds: string[]) =>
     call<Overview>("PUT", `days/${date}/schedule`, { cookingTime, absentMemberIds }),
-  setFreezerBatch: (date: string, mealId: string, meals: number) =>
-    call<Overview>("PUT", `days/${date}/freezer-batch`, { mealId, meals }),
+  setFreezerBatch: (date: string, mealId: string, portions: number) =>
+    call<Overview>("PUT", `days/${date}/freezer-batch`, { mealId, portions }),
   eatFromFreezer: (date: string, mealId: string, used: boolean) =>
     call<Overview>("PUT", `days/${date}/from-freezer`, { mealId, used }),
-  setFreezerStock: (mealId: string, meals: number) => call<Overview>("PUT", `freezer/${mealId}`, { meals }),
+  setFreezerStock: (mealId: string, portions: number) => call<Overview>("PUT", `freezer/${mealId}`, { portions }),
   planMeal: (date: string, mealId: string) => call<Overview>("PUT", `days/${date}/planned-meal`, { mealId }),
   saveRecipe: (recipe: RecipeDraft, recipeId?: string) =>
     call<Overview>(recipeId ? "PUT" : "POST", recipeId ? `recipes/${recipeId}` : "recipes", recipe),
@@ -68,7 +75,6 @@ export const api = {
   clearRating: (mealId: string) => call<Overview>("DELETE", `recipes/${mealId}/rating`),
   chooseForEmergencies: (mealId: string, chosen: boolean) =>
     call<Overview>("PUT", `recipes/${mealId}/emergency`, { chosen }),
-  removeOption: (date: string, mealId: string) => call<Overview>("DELETE", `days/${date}/options/${mealId}`),
   addStockItem: (target: StockTarget) => call<Overview>("POST", "stock", target),
   changeStockTarget: (itemId: string, target: StockTarget) => call<Overview>("PUT", `stock/${itemId}/target`, target),
   verifyStock: (itemId: string, currentQuantity: number, bestBefore: string | null) =>

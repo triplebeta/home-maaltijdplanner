@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, Overview, Recipe, RecipeDraft } from "../api";
+import { api, ingredientLine, Overview, Recipe, RecipeDraft } from "../api";
 import { EmergencyChoice } from "./EmergencyChoice";
 import type { Run } from "../App";
 import { Stars } from "./Stars";
@@ -34,7 +34,7 @@ export function RecipesScreen({ overview, run }: { overview: Overview; run: Run 
           <div>
             <strong>{recipe.name}</strong>
             <p className="muted">
-              {recipe.minutes} min{recipe.vegetarian ? " · vega" : ""} · {recipe.ingredients.map((ingredient) => ingredient.item).join(", ") || "geen ingrediënten"}
+              {recipe.minutes} min{recipe.vegetarian ? " · vega" : ""} · {recipe.ingredients.map(ingredientLine).join(", ") || "geen ingrediënten"}
             </p>
             <Stars overview={overview} meal={recipe} run={run} />
             <EmergencyChoice recipe={recipe} run={run} />
@@ -60,7 +60,7 @@ function RecipeForm({
       ? { name: recipe.name, minutes: recipe.minutes, vegetarian: recipe.vegetarian, note: recipe.note, ingredients: [] }
       : EMPTY_DRAFT,
   );
-  const [ingredientText, setIngredientText] = useState(recipe?.ingredients.map((ingredient) => ingredient.item).join("\n") ?? "");
+  const [ingredientText, setIngredientText] = useState(recipe?.ingredients.map(ingredientLine).join("\n") ?? "");
 
   return (
     <form
@@ -77,11 +77,11 @@ function RecipeForm({
         <input required minLength={2} maxLength={80} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
       </label>
       <label>
-        Ingrediënten, één per regel
+        Ingrediënten voor 2 personen, één per regel
         <textarea
           rows={7}
           value={ingredientText}
-          placeholder={"400 g spliterwten\n1 rookworst\n2 uien"}
+          placeholder={"250 g spliterwten\n1 rookworst\n2 uien"}
           onChange={(event) => setIngredientText(event.target.value)}
         />
       </label>

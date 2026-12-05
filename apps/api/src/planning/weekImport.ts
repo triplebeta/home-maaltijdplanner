@@ -15,7 +15,7 @@ function daysBefore(date: string, days: number): string {
 
 /**
  * Adds a new week to the plan: meals are added or updated by id, days are added or replaced by date.
- * A replaced day loses its votes and override, because its options changed.
+ * A replaced day loses its swipes and override, because its options changed.
  */
 export function importWeek(state: PlannerState, week: WeekImport, today: string): void {
   const mealsById = new Map(state.meals.map((meal) => [meal.id, meal]));
@@ -36,6 +36,6 @@ export function importWeek(state: PlannerState, week: WeekImport, today: string)
   state.meals = [...mealsById.values()];
   state.days = [
     ...state.days.filter((day) => !importedDates.has(day.date) && day.date >= oldestKept),
-    ...week.days.map((day): DayPlan => ({ ...day, votes: {}, override: null })),
+    ...week.days.map((day): DayPlan => ({ ...day, swipes: {}, override: null })),
   ].sort((left, right) => left.date.localeCompare(right.date));
 }

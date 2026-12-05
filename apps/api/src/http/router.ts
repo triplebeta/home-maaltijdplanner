@@ -24,7 +24,7 @@ export interface RouterConfig {
 }
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const voteBody = z.object({ mealId: z.string().min(1).max(40) });
+const swipeBody = z.object({ mealId: z.string().min(1).max(60), approved: z.boolean() });
 const overrideBody = z.object({
   description: z.string().trim().min(1).max(200),
   emergencyMealIds: z.array(z.string().max(40)).max(10).default([]),
@@ -34,9 +34,9 @@ const stockBody = z.object({
   bestBefore: isoDate.nullable(),
 });
 const cookingTimeValue = z.enum(["little", "normal", "much"]);
-const freezerBatchBody = z.object({ mealId: z.string().min(1).max(60), meals: z.number().int().min(0).max(20) });
+const freezerBatchBody = z.object({ mealId: z.string().min(1).max(60), portions: z.number().int().min(0).max(4) });
 const fromFreezerBody = z.object({ mealId: z.string().min(1).max(60), used: z.boolean() });
-const freezerStockBody = z.object({ meals: z.number().int().min(0).max(50) });
+const freezerStockBody = z.object({ portions: z.number().int().min(0).max(100) });
 const scheduleBody = z.object({
   cookingTime: z.record(z.string().max(40), cookingTimeValue),
   absentMemberIds: z.array(z.string().max(40)).max(10),
@@ -70,6 +70,7 @@ const weekBody = z.object({
       z.object({
         id: mealId,
         name: shortText,
+        category: z.string().trim().min(1).max(30).optional(),
         tags: z.array(z.string().max(40)).max(10),
         minutes: z.number().int().min(0).max(600),
         vegetarian: z.boolean(),
@@ -79,6 +80,7 @@ const weekBody = z.object({
           .array(
             z.object({
               item: shortText,
+              quantity: z.string().trim().min(1).max(30).optional(),
               estimatedEuro: z.number().min(0).max(500),
               store: z.string().trim().min(1).max(40),
               missing: z.boolean(),
@@ -94,7 +96,7 @@ const weekBody = z.object({
         date: isoDate,
         weekday: z.string().trim().min(1).max(20),
         context: z.string().max(200),
-        optionMealIds: z.array(mealId).min(1).max(3),
+        optionMealIds: z.array(mealId).min(1).max(10),
         cookingTime: z.record(z.string().max(40), cookingTimeValue).optional(),
       }),
     )
@@ -111,19 +113,18 @@ function secretsMatch(provided: string | undefined, expected: string): boolean {
 
 export function createRouter(service: PlannerService, config: RouterConfig) {
   async function routeForMember(me: Member, method: string, segments: string[], body: unknown): Promise<ApiResponse> {
-    const [resource, id, action, subId] = segments;
-    if (method === "DELETE" && resource === "days" && action === "options" && subId) {
-      return { status: 200, body: await service.removeOption(me, isoDate.parse(id), plannedMealBody.parse({ mealId: subId }).mealId) };
-    }
+    const [resource, id, action] = segments;
     if (segments.length > 3) return { status: 404, body: { error: `No route for ${method} /api/${segments.join("/")}` } };
     const route = `${method} ${resource ?? ""}${id ? "/:id" : ""}${action ? `/${action}` : ""}`;
     switch (route) {
       case "GET overview":
         return { status: 200, body: await service.overview(me) };
-      case "PUT days/:id/vote":
-        return { status: 200, body: await service.vote(me, isoDate.parse(id), voteBody.parse(body).mealId) };
-      case "DELETE days/:id/vote":
-        return { status: 200, body: await service.retractVote(me, isoDate.parse(id)) };
+      case "PUT days/:id/swipe": {
+        const input = swipeBody.parse(body);
+        return { status: 200, body: await service.swipe(me, isoDate.parse(id), input.mealId, input.approved) };
+      }
+      case "DELETE days/:id/swipes":
+        return { status: 200, body: await service.resetSwipes(me, isoDate.parse(id)) };
       case "PUT days/:id/override": {
         const input = overrideBody.parse(body);
         return {
@@ -146,14 +147,14 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
       }
       case "PUT days/:id/freezer-batch": {
         const input = freezerBatchBody.parse(body);
-        return { status: 200, body: await service.setFreezerBatch(me, isoDate.parse(id), input.mealId, input.meals) };
+        return { status: 200, body: await service.setFreezerBatch(me, isoDate.parse(id), input.mealId, input.portions) };
       }
       case "PUT days/:id/from-freezer": {
         const input = fromFreezerBody.parse(body);
         return { status: 200, body: await service.eatFromFreezer(me, isoDate.parse(id), input.mealId, input.used) };
       }
       case "PUT freezer/:id":
-        return { status: 200, body: await service.setFreezerStock(me, id ?? "", freezerStockBody.parse(body).meals) };
+        return { status: 200, body: await service.setFreezerStock(me, id ?? "", freezerStockBody.parse(body).portions) };
       case "PUT days/:id/planned-meal":
         return { status: 200, body: await service.planMeal(me, isoDate.parse(id), plannedMealBody.parse(body).mealId) };
       case "POST recipes":
