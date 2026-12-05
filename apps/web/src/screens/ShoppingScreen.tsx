@@ -29,9 +29,7 @@ export function ShoppingScreen({ overview }: { overview: Overview }) {
                   </span>
                   {line.item}
                   <small>
-                    {line.neededOn
-                      ? `${line.reason} · houdbaar tot minimaal ${new Date(`${line.neededOn}T12:00:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}`
-                      : "Kies de langste houdbaarheid"}
+                    {line.neededOn ? line.reason : "Kies de langste houdbaarheid"}
                   </small>
                 </span>
                 <span>{line.estimatedEuro > 0 ? euro(line.estimatedEuro) : ""}</span>
