@@ -1,0 +1,1612 @@
+{
+ "members": [
+  {
+   "id": "jeroen",
+   "displayName": "Jeroen"
+  },
+  {
+   "id": "femke",
+   "displayName": "Femke"
+  }
+ ],
+ "meals": [
+  {
+   "id": "m01",
+   "name": "Boerenkoolstamppot met rookworst",
+   "tags": [
+    "seizoen",
+    "klassiek"
+   ],
+   "minutes": 30,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 6.7,
+   "ingredients": [
+    {
+     "item": "boerenkool (gesneden)",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "rookworst",
+     "estimatedEuro": 3,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "aardappels",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    },
+    {
+     "item": "karnemelk/melk",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m02",
+   "name": "Pasta met gewokte prei, champignons en walnoten",
+   "tags": [
+    "snel",
+    "vega",
+    "seizoen"
+   ],
+   "minutes": 25,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 5.2,
+   "ingredients": [
+    {
+     "item": "prei",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "champignons",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "volkoren penne",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    },
+    {
+     "item": "walnoten",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m03",
+   "name": "Linzen-kokossoep met pompoen",
+   "tags": [
+    "seizoen",
+    "vega",
+    "soep",
+    "invriesbaar"
+   ],
+   "minutes": 35,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 7.8,
+   "ingredients": [
+    {
+     "item": "pompoen",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "rode linzen (pak, ook noodvoorraad)",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "kokosmelk blik",
+     "estimatedEuro": 1.3,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "brood",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m04",
+   "name": "Traybake: kip, pastinaak, wortel, rode ui",
+   "tags": [
+    "traybake",
+    "seizoen"
+   ],
+   "minutes": 40,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 8.5,
+   "ingredients": [
+    {
+     "item": "kipdijfilet",
+     "estimatedEuro": 5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "pastinaak",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "wortelen",
+     "estimatedEuro": 1.2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "rode ui",
+     "estimatedEuro": 0.8,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m05",
+   "name": "Zalm met aardappels en spruitjes",
+   "tags": [
+    "vis",
+    "seizoen"
+   ],
+   "minutes": 30,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 10.1,
+   "ingredients": [
+    {
+     "item": "verse zalmmoot x2",
+     "estimatedEuro": 7.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "spruitjes",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "aardappels",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m06",
+   "name": "Nasi met volkoren rijst en kip",
+   "tags": [
+    "favoriet",
+    "snel"
+   ],
+   "minutes": 30,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 8.3,
+   "ingredients": [
+    {
+     "item": "kipfilet x2",
+     "estimatedEuro": 4.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "roerbakgroente",
+     "estimatedEuro": 2.3,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "ketjap (weinig zout)",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m07",
+   "name": "Bloemkoolsoep met blauwe kaas",
+   "tags": [
+    "favoriet",
+    "soep"
+   ],
+   "minutes": 30,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 7.0,
+   "ingredients": [
+    {
+     "item": "bloemkool",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "blauwe kaas",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "brood",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m08",
+   "name": "Quiche met witlof, ham en geitenkaas",
+   "tags": [
+    "quiche",
+    "seizoen"
+   ],
+   "minutes": 55,
+   "vegetarian": false,
+   "note": "Weekend, rest invriezen",
+   "estimatedTotalEuro": 11.8,
+   "ingredients": [
+    {
+     "item": "witlof x4",
+     "estimatedEuro": 3,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "ham",
+     "estimatedEuro": 1.8,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "geitenkaas",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "bladerdeeg/quichedeeg",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "eieren",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m09",
+   "name": "Rode kool met appel en gehakt/hachee",
+   "tags": [
+    "favoriet",
+    "seizoen"
+   ],
+   "minutes": 45,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 6.2,
+   "ingredients": [
+    {
+     "item": "hachee-vlees (runder, klein)",
+     "estimatedEuro": 5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "appels",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    },
+    {
+     "item": "rode kool pot",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m10",
+   "name": "Kikkererwten-spinaziecurry met couscous",
+   "tags": [
+    "vega",
+    "snel",
+    "voorraad"
+   ],
+   "minutes": 25,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 5.1,
+   "ingredients": [
+    {
+     "item": "kokosmelk blik",
+     "estimatedEuro": 1.3,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "currypasta (zonder koriander)",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "kikkererwten blik",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    },
+    {
+     "item": "spinazie diepvries",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    },
+    {
+     "item": "couscous",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m11",
+   "name": "Ovenfriet met doperwtjes en vissticks",
+   "tags": [
+    "snel",
+    "favoriet"
+   ],
+   "minutes": 25,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 6.7,
+   "ingredients": [
+    {
+     "item": "ovenfriet",
+     "estimatedEuro": 2.3,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "vissticks",
+     "estimatedEuro": 3,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "doperwten diepvries",
+     "estimatedEuro": 1.4,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m12",
+   "name": "Bolognese (uit vriezer) met volkoren spaghetti en salade",
+   "tags": [
+    "vriezer",
+    "snel"
+   ],
+   "minutes": 20,
+   "vegetarian": false,
+   "note": "Gebruikt portie uit grote pan; check vriezer",
+   "estimatedTotalEuro": 2.5,
+   "ingredients": [
+    {
+     "item": "sla/komkommer",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "parmezaan",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m13",
+   "name": "Wraps met zwarte bonen, mais en avocado",
+   "tags": [
+    "vega",
+    "snel",
+    "voorraad"
+   ],
+   "minutes": 20,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 7.1,
+   "ingredients": [
+    {
+     "item": "volkoren wraps",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "zwarte bonen blik",
+     "estimatedEuro": 1,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "avocado x2",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "mais blik",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    },
+    {
+     "item": "tomaten",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m14",
+   "name": "Stamppot andijvie met worst of vega snack",
+   "tags": [
+    "favoriet",
+    "seizoen"
+   ],
+   "minutes": 30,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 6.1,
+   "ingredients": [
+    {
+     "item": "andijvie (rauw)",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "verse worst",
+     "estimatedEuro": 3.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "aardappels",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m15",
+   "name": "Oven: pompoen-feta met couscous en granaatappel",
+   "tags": [
+    "vega",
+    "seizoen"
+   ],
+   "minutes": 40,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 6.8,
+   "ingredients": [
+    {
+     "item": "pompoen",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "feta",
+     "estimatedEuro": 2.2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "granaatappel/noten",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "couscous",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m16",
+   "name": "Tonijn-tomatenpasta met kappertjes en spinazie",
+   "tags": [
+    "snel",
+    "voorraad",
+    "vis"
+   ],
+   "minutes": 20,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 6.8,
+   "ingredients": [
+    {
+     "item": "tonijn blik x2",
+     "estimatedEuro": 3.2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "tomatenblokjes blik",
+     "estimatedEuro": 0.9,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "kappertjes",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "volkoren pasta",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    },
+    {
+     "item": "spinazie diepvries",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m17",
+   "name": "Gewokte groenten met kip en volkoren noedels",
+   "tags": [
+    "snel"
+   ],
+   "minutes": 25,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 8.3,
+   "ingredients": [
+    {
+     "item": "wokgroenten",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "kipfilet",
+     "estimatedEuro": 4,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "volkoren noedels",
+     "estimatedEuro": 1.8,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m18",
+   "name": "Venkel-orange salade met makreel en aardappel",
+   "tags": [
+    "vis",
+    "seizoen"
+   ],
+   "minutes": 25,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 5.2,
+   "ingredients": [
+    {
+     "item": "venkel",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "sinaasappel x2",
+     "estimatedEuro": 1.2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "makreel in blik/gerookt",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m19",
+   "name": "Maaltijdsoep met gehaktballetjes en groente",
+   "tags": [
+    "soep",
+    "invriesbaar"
+   ],
+   "minutes": 40,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 7.5,
+   "ingredients": [
+    {
+     "item": "soepgroente",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "gehakt (half om half)",
+     "estimatedEuro": 3,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "brood",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m20",
+   "name": "Bloemkool-broccoli ovenschotel met kaas",
+   "tags": [
+    "vega",
+    "seizoen"
+   ],
+   "minutes": 40,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 7.2,
+   "ingredients": [
+    {
+     "item": "broccoli",
+     "estimatedEuro": 1.8,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "bloemkool",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "geraspte kaas",
+     "estimatedEuro": 2.2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "room/kookroom",
+     "estimatedEuro": 1.2,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m21",
+   "name": "Verse pizza (AH) met rucola",
+   "tags": [
+    "gemak",
+    "favoriet"
+   ],
+   "minutes": 20,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 8.5,
+   "ingredients": [
+    {
+     "item": "verse pizza x2",
+     "estimatedEuro": 7,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "rucola",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m22",
+   "name": "Spaghetti aglio e olio met broccoli en ansjovis",
+   "tags": [
+    "snel",
+    "vis",
+    "voorraad"
+   ],
+   "minutes": 20,
+   "vegetarian": false,
+   "note": "",
+   "estimatedTotalEuro": 4.8,
+   "ingredients": [
+    {
+     "item": "broccoli",
+     "estimatedEuro": 1.8,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "ansjovis",
+     "estimatedEuro": 1.8,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "chilivlokken",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    },
+    {
+     "item": "volkoren spaghetti",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m23",
+   "name": "Boerenomelet met paprika, ui en kaas + salade",
+   "tags": [
+    "snel",
+    "vega"
+   ],
+   "minutes": 20,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 5.5,
+   "ingredients": [
+    {
+     "item": "eieren",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "paprika",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "sla",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    }
+   ]
+  },
+  {
+   "id": "m24",
+   "name": "Gevulde zoete aardappel met kikkererwten en yoghurt",
+   "tags": [
+    "vega",
+    "voorraad"
+   ],
+   "minutes": 35,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 4.1,
+   "ingredients": [
+    {
+     "item": "zoete aardappel x2",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "griekse yoghurt",
+     "estimatedEuro": 1.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "kikkererwten blik",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  },
+  {
+   "id": "m25",
+   "name": "Risotto-stijl volkoren rijst met paddenstoelen en spinazie",
+   "tags": [
+    "vega",
+    "seizoen"
+   ],
+   "minutes": 35,
+   "vegetarian": true,
+   "note": "",
+   "estimatedTotalEuro": 5.7,
+   "ingredients": [
+    {
+     "item": "paddenstoelenmix",
+     "estimatedEuro": 2.5,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "parmezaan",
+     "estimatedEuro": 2,
+     "store": "AH",
+     "missing": true
+    },
+    {
+     "item": "volkoren rijst",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    },
+    {
+     "item": "spinazie diepvries",
+     "estimatedEuro": 0,
+     "store": "AH",
+     "missing": false
+    }
+   ]
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-12-07",
+   "weekday": "maandag",
+   "context": "thuiswerkdag, eten 17:30",
+   "optionMealIds": [
+    "m10",
+    "m02",
+    "m13"
+   ],
+   "votes": {},
+   "override": null
+  },
+  {
+   "date": "2026-12-08",
+   "weekday": "dinsdag",
+   "context": "kantoordag, Femke kookt, eten 18:30, max 30 min",
+   "optionMealIds": [
+    "m06",
+    "m12",
+    "m16"
+   ],
+   "votes": {},
+   "override": null
+  },
+  {
+   "date": "2026-12-09",
+   "weekday": "woensdag",
+   "context": "thuiswerkdag, eten 17:30",
+   "optionMealIds": [
+    "m05",
+    "m17",
+    "m18"
+   ],
+   "votes": {},
+   "override": null
+  },
+  {
+   "date": "2026-12-10",
+   "weekday": "donderdag",
+   "context": "kantoordag, squash 19:30, licht en snel",
+   "optionMealIds": [
+    "m11",
+    "m23",
+    "m22"
+   ],
+   "votes": {},
+   "override": null
+  },
+  {
+   "date": "2026-12-11",
+   "weekday": "vrijdag",
+   "context": "thuiswerkdag, eten 17:30",
+   "optionMealIds": [
+    "m01",
+    "m14",
+    "m24"
+   ],
+   "votes": {},
+   "override": null
+  },
+  {
+   "date": "2026-12-12",
+   "weekday": "zaterdag",
+   "context": "weekend, uitgebreid koken",
+   "optionMealIds": [
+    "m08",
+    "m09",
+    "m04"
+   ],
+   "votes": {},
+   "override": null
+  },
+  {
+   "date": "2026-12-13",
+   "weekday": "zondag",
+   "context": "weekend, soep/ovenschotel, restjes + invriezen",
+   "optionMealIds": [
+    "m03",
+    "m07",
+    "m20"
+   ],
+   "votes": {},
+   "override": null
+  }
+ ],
+ "emergencyStock": [
+  {
+   "id": "drinkwater-flessen-spa-rood-blauw",
+   "name": "Drinkwater (flessen, Spa rood/blauw)",
+   "unit": "l",
+   "category": "water",
+   "targetQuantity": 18,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-07",
+   "estimatedEuro": 7.0,
+   "store": "AH",
+   "note": "3 l p.p. per dag x 2 x 3 dagen"
+  },
+  {
+   "id": "knackebr-d-volkoren-crackers",
+   "name": "Knäckebröd / volkoren crackers",
+   "unit": "pak",
+   "category": "eten zonder koken",
+   "targetQuantity": 2,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-07",
+   "estimatedEuro": 3.0,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "pindakaas",
+   "name": "Pindakaas",
+   "unit": "pot",
+   "category": "eten zonder koken",
+   "targetQuantity": 1,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-07",
+   "estimatedEuro": 2.5,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "jam",
+   "name": "Jam",
+   "unit": "pot",
+   "category": "eten zonder koken",
+   "targetQuantity": 1,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-07",
+   "estimatedEuro": 2.0,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "blik-makreel-sardines",
+   "name": "Blik makreel/sardines",
+   "unit": "blik",
+   "category": "eiwit",
+   "targetQuantity": 4,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-07",
+   "estimatedEuro": 6.0,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "blik-tonijn",
+   "name": "Blik tonijn",
+   "unit": "blik",
+   "category": "eiwit",
+   "targetQuantity": 4,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-07",
+   "estimatedEuro": 6.5,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "blik-kikkererwten",
+   "name": "Blik kikkererwten",
+   "unit": "blik",
+   "category": "eiwit",
+   "targetQuantity": 4,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-07",
+   "estimatedEuro": 3.6,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "blik-zwarte-witte-bonen",
+   "name": "Blik zwarte/witte bonen",
+   "unit": "blik",
+   "category": "eiwit",
+   "targetQuantity": 3,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-14",
+   "estimatedEuro": 3.0,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "blik-mais",
+   "name": "Blik mais",
+   "unit": "blik",
+   "category": "groente",
+   "targetQuantity": 2,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-14",
+   "estimatedEuro": 2.0,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "blik-tomatenblokjes",
+   "name": "Blik tomatenblokjes",
+   "unit": "blik",
+   "category": "groente",
+   "targetQuantity": 3,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-14",
+   "estimatedEuro": 2.7,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "blik-groentesoep-linzensoep-eetbaar-koud",
+   "name": "Blik groentesoep/linzensoep (eetbaar koud)",
+   "unit": "blik",
+   "category": "maaltijd",
+   "targetQuantity": 3,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-14",
+   "estimatedEuro": 6.0,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "rode-kool-pot",
+   "name": "Rode kool (pot)",
+   "unit": "pot",
+   "category": "groente",
+   "targetQuantity": 1,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-14",
+   "estimatedEuro": 1.5,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "uht-halfvolle-melk-havermelk",
+   "name": "UHT halfvolle melk / havermelk",
+   "unit": "l",
+   "category": "zuivel/ontbijt",
+   "targetQuantity": 4,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-14",
+   "estimatedEuro": 4.5,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "havermout",
+   "name": "Havermout",
+   "unit": "pak",
+   "category": "ontbijt, kan koud geweekt worden",
+   "targetQuantity": 1,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-14",
+   "estimatedEuro": 1.2,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "gemengde-noten",
+   "name": "Gemengde noten",
+   "unit": "zak",
+   "category": "energie",
+   "targetQuantity": 2,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-21",
+   "estimatedEuro": 6.0,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "rozijnen-sultana",
+   "name": "Rozijnen / Sultana",
+   "unit": "doos",
+   "category": "energie",
+   "targetQuantity": 2,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-21",
+   "estimatedEuro": 3.0,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "fruitpotjes-blik-perziken-op-sap",
+   "name": "Fruitpotjes/blik perziken op sap",
+   "unit": "blik",
+   "category": "fruit",
+   "targetQuantity": 3,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-21",
+   "estimatedEuro": 4.5,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "pure-chocolade",
+   "name": "Pure chocolade",
+   "unit": "reep",
+   "category": "energie",
+   "targetQuantity": 3,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-21",
+   "estimatedEuro": 4.5,
+   "store": "AH",
+   "note": ""
+  },
+  {
+   "id": "instant-koffie-thee",
+   "name": "Instant koffie + thee",
+   "unit": "pot",
+   "category": "drank",
+   "targetQuantity": 1,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-21",
+   "estimatedEuro": 5.0,
+   "store": "AH",
+   "note": "espresso werkt niet zonder stroom"
+  },
+  {
+   "id": "volkoren-pasta-rijst-kookt-alleen-met-ca",
+   "name": "Volkoren pasta + rijst (kookt alleen met campingkooktoestel)",
+   "unit": "pak",
+   "category": "extra",
+   "targetQuantity": 3,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-21",
+   "estimatedEuro": 4.0,
+   "store": "AH",
+   "note": "alleen nuttig als je een gasbrander hebt"
+  },
+  {
+   "id": "campingkooktoestel-gas-aansteker",
+   "name": "Campingkooktoestel + gas + aansteker",
+   "unit": "stuk",
+   "category": "apparatuur",
+   "targetQuantity": 1,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-21",
+   "estimatedEuro": 0,
+   "store": "AH",
+   "note": "optioneel, zie checklist"
+  },
+  {
+   "id": "zaklamp-powerbank-handmatige-blikopener",
+   "name": "Zaklamp/powerbank/handmatige blikopener",
+   "unit": "set",
+   "category": "apparatuur",
+   "targetQuantity": 1,
+   "currentQuantity": 0,
+   "bestBefore": null,
+   "verifiedOn": null,
+   "buyInWeekOf": "2026-12-07",
+   "estimatedEuro": 0,
+   "store": "AH",
+   "note": ""
+  }
+ ],
+ "emergencyMeals": [
+  {
+   "id": "e01",
+   "name": "Koude havermout met UHT-melk, rozijnen en noten",
+   "slot": "breakfast",
+   "estimatedTotalEuro": 1.64,
+   "uses": [
+    {
+     "stockItemId": "havermout",
+     "quantity": 0.15
+    },
+    {
+     "stockItemId": "uht-halfvolle-melk-havermelk",
+     "quantity": 0.5
+    },
+    {
+     "stockItemId": "rozijnen-sultana",
+     "quantity": 0.2
+    },
+    {
+     "stockItemId": "gemengde-noten",
+     "quantity": 0.2
+    }
+   ]
+  },
+  {
+   "id": "e02",
+   "name": "Knäckebröd met pindakaas en jam, fruit uit blik",
+   "slot": "lunch",
+   "estimatedTotalEuro": 3.15,
+   "uses": [
+    {
+     "stockItemId": "knackebr-d-volkoren-crackers",
+     "quantity": 0.5
+    },
+    {
+     "stockItemId": "pindakaas",
+     "quantity": 0.2
+    },
+    {
+     "stockItemId": "jam",
+     "quantity": 0.2
+    },
+    {
+     "stockItemId": "fruitpotjes-blik-perziken-op-sap",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "e03",
+   "name": "Tonijn-bonensalade met mais",
+   "slot": "dinner",
+   "estimatedTotalEuro": 5.25,
+   "uses": [
+    {
+     "stockItemId": "blik-tonijn",
+     "quantity": 2
+    },
+    {
+     "stockItemId": "blik-zwarte-witte-bonen",
+     "quantity": 1
+    },
+    {
+     "stockItemId": "blik-mais",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "e04",
+   "name": "Kikkererwten-tomatensalade met makreel",
+   "slot": "dinner",
+   "estimatedTotalEuro": 5.7,
+   "uses": [
+    {
+     "stockItemId": "blik-kikkererwten",
+     "quantity": 2
+    },
+    {
+     "stockItemId": "blik-tomatenblokjes",
+     "quantity": 1
+    },
+    {
+     "stockItemId": "blik-makreel-sardines",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "id": "e05",
+   "name": "Koude groentesoep met knäckebröd en makreel",
+   "slot": "dinner",
+   "estimatedTotalEuro": 5.88,
+   "uses": [
+    {
+     "stockItemId": "blik-groentesoep-linzensoep-eetbaar-koud",
+     "quantity": 2
+    },
+    {
+     "stockItemId": "knackebr-d-volkoren-crackers",
+     "quantity": 0.25
+    },
+    {
+     "stockItemId": "blik-makreel-sardines",
+     "quantity": 1
+    }
+   ]
+  }
+ ],
+ "pushSubscriptions": [],
+ "pantry": [
+  {
+   "id": "p-halfvolle-melk",
+   "name": "Halfvolle melk",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-karnemelk",
+   "name": "Karnemelk",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-griesmeel",
+   "name": "Griesmeel",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-bakboter",
+   "name": "Bakboter",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-bloem",
+   "name": "Bloem",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-havermout",
+   "name": "Havermout",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-rozijnen",
+   "name": "Rozijnen",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-walnoten",
+   "name": "Walnoten",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-gemengde-noten",
+   "name": "Gemengde noten",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-rode-kool-pot",
+   "name": "Rode kool (pot)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-kroepoek",
+   "name": "Kroepoek",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-volkoren-rijst",
+   "name": "Volkoren rijst",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-snacktomaatjes",
+   "name": "Snacktomaatjes",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-tomatenpuree",
+   "name": "Tomatenpuree",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-vermicelli",
+   "name": "Vermicelli",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-volkoren-pasta",
+   "name": "Volkoren pasta",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-volkoren-lasagnebladen",
+   "name": "Volkoren lasagnebladen",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-volkoren-brood",
+   "name": "Volkoren brood",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-mais-blik",
+   "name": "Mais (blik)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-goudse-kaas",
+   "name": "Goudse kaas",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-spinazie-diepvries",
+   "name": "Spinazie (diepvries)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-zomerfruit-diepvries",
+   "name": "Zomerfruit (diepvries)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-couscous",
+   "name": "Couscous",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-kikkererwten-blik",
+   "name": "Kikkererwten (blik)",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-olijfolie",
+   "name": "Olijfolie",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-ui",
+   "name": "Ui",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-knoflook",
+   "name": "Knoflook",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-aardappels",
+   "name": "Aardappels",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-appels",
+   "name": "Appels",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-bananen",
+   "name": "Bananen",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-eieren",
+   "name": "Eieren",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-koffiecups",
+   "name": "Koffiecups",
+   "inStock": true,
+   "verifiedOn": null
+  },
+  {
+   "id": "p-spa-rood",
+   "name": "Spa rood",
+   "inStock": true,
+   "verifiedOn": null
+  }
+ ],
+ "freezer": {}
+}
