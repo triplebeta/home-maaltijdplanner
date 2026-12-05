@@ -3,6 +3,15 @@ import type { Overview } from "../../api/src/planning/overview";
 export type { Overview };
 export type DayView = Overview["days"][number];
 
+export type Recipe = Overview["recipes"][number];
+export interface RecipeDraft {
+  name: string;
+  minutes: number;
+  vegetarian: boolean;
+  note: string;
+  ingredients: string[];
+}
+
 const DEV_MEMBER_KEY = "dev-member";
 
 export function devMember(): string {
@@ -38,6 +47,11 @@ export const api = {
   eatSomethingElse: (date: string, description: string, emergencyMealIds: string[]) =>
     call<Overview>("PUT", `days/${date}/override`, { description, emergencyMealIds }),
   backToOptions: (date: string) => call<Overview>("DELETE", `days/${date}/override`),
+  setSchedule: (date: string, workLocation: DayView["workLocation"], absentMemberIds: string[]) =>
+    call<Overview>("PUT", `days/${date}/schedule`, { workLocation, absentMemberIds }),
+  planMeal: (date: string, mealId: string) => call<Overview>("PUT", `days/${date}/planned-meal`, { mealId }),
+  saveRecipe: (recipe: RecipeDraft, recipeId?: string) =>
+    call<Overview>(recipeId ? "PUT" : "POST", recipeId ? `recipes/${recipeId}` : "recipes", recipe),
   verifyStock: (itemId: string, currentQuantity: number, bestBefore: string | null) =>
     call<Overview>("PUT", `stock/${itemId}`, { currentQuantity, bestBefore }),
   setPantryItem: (itemId: string, inStock: boolean) => call<Overview>("PUT", `pantry/${itemId}`, { inStock }),

@@ -1,11 +1,13 @@
-import { assertManagesStock, setPantryItem, verifyStockItem } from "../emergencyStock/stock";
+import { setPantryItem, verifyStockItem } from "../emergencyStock/stock";
 import { PushMessage, PushNotifier } from "../notifications/pushNotifier";
 import { AddressedMessage, dailyReminders, voteCastMessage } from "../notifications/reminders";
 import { ConcurrentUpdateError, PlannerStateRepository } from "../persistence/plannerStateRepository";
 import { buildOverview, Overview } from "./overview";
 import { clearOtherMeal, recordOtherMeal } from "./override";
+import { planMeal, RecipeInput, saveRecipe } from "./recipes";
+import { setDaySchedule } from "./schedule";
 import { upgradeState } from "./stateUpgrade";
-import { Member, PlannerState, StoredPushSubscription } from "./types";
+import { Member, MemberId, PlannerState, StoredPushSubscription, WorkLocation } from "./types";
 import { importWeek, WeekImport } from "./weekImport";
 import { castVote, findDay, retractVote } from "./voting";
 
@@ -70,15 +72,38 @@ export class PlannerService {
     return buildOverview(state, me, this.clock.today());
   }
 
+  async setDaySchedule(me: Member, date: string, workLocation: WorkLocation, absentMemberIds: MemberId[]): Promise<Overview> {
+    const state = await this.update((draft) => setDaySchedule(draft, date, workLocation, absentMemberIds));
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async planMeal(me: Member, date: string, mealId: string): Promise<Overview> {
+    const state = await this.update((draft) => planMeal(draft, date, me.id, mealId));
+    const day = findDay(state, date);
+    const mealName = state.meals.find((meal) => meal.id === mealId)?.name ?? mealId;
+    await this.deliver(
+      state,
+      state.members
+        .filter((member) => member.id !== me.id)
+        .map((member) => ({ memberId: member.id, message: voteCastMessage(me.displayName, mealName, day.weekday) })),
+    );
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async saveRecipe(me: Member, input: RecipeInput, mealId?: string): Promise<Overview> {
+    const state = await this.update((draft) => {
+      saveRecipe(draft, input, mealId);
+    });
+    return buildOverview(state, me, this.clock.today());
+  }
+
   async verifyStock(me: Member, itemId: string, currentQuantity: number, bestBefore: string | null): Promise<Overview> {
-    assertManagesStock(me);
     const today = this.clock.today();
     const state = await this.update((draft) => verifyStockItem(draft, itemId, currentQuantity, bestBefore, today));
     return buildOverview(state, me, today);
   }
 
   async setPantryItem(me: Member, itemId: string, inStock: boolean): Promise<Overview> {
-    assertManagesStock(me);
     const today = this.clock.today();
     const state = await this.update((draft) => setPantryItem(draft, itemId, inStock, today));
     return buildOverview(state, me, today);

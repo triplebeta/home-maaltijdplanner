@@ -1,8 +1,9 @@
 import { fullDaysCovered, timesAvailable } from "../emergencyStock/emergencyMeals";
 import { expiringItems, lastFullCountOn, REQUIRED_DAYS_COVERED, shortfall, stockCountIsDue } from "../emergencyStock/stock";
 import { buildShoppingList, StoreShoppingList } from "../shopping/shoppingList";
+import { membersEating, workLocationOf } from "./schedule";
 import { agreedMealId } from "./voting";
-import { EmergencyMeal, Meal, MealOverride, Member, PantryItem, PlannerState, StockItem } from "./types";
+import { EmergencyMeal, Meal, MealOverride, Member, PantryItem, PlannerState, StockItem, WorkLocation } from "./types";
 
 export interface DayOptionView {
   meal: Meal;
@@ -17,6 +18,9 @@ export interface DayView {
   options: DayOptionView[];
   agreedMealId: string | null;
   override: MealOverride | null;
+  workLocation: WorkLocation;
+  absentMemberIds: string[];
+  peopleEating: number;
 }
 
 export interface Overview {
@@ -24,6 +28,7 @@ export interface Overview {
   members: Member[];
   today: string;
   days: DayView[];
+  recipes: Meal[];
   shopping: StoreShoppingList[];
   emergency: {
     daysCovered: number;
@@ -33,7 +38,7 @@ export interface Overview {
     expiringSoon: StockItem[];
   };
   pantry: PantryItem[];
-  stockCount: { canManage: boolean; lastFullCountOn: string | null; due: boolean };
+  stockCount: { lastFullCountOn: string | null; due: boolean };
 }
 
 const EXPIRY_WARNING_DAYS = 30;
@@ -53,6 +58,9 @@ export function buildOverview(state: PlannerState, me: Member, today: string): O
     context: day.context,
     agreedMealId: agreedMealId(day, state.members),
     override: day.override,
+    workLocation: workLocationOf(day),
+    absentMemberIds: day.absentMemberIds ?? [],
+    peopleEating: membersEating(day, state.members).length,
     options: day.optionMealIds.flatMap((mealId) => {
       const meal = mealsById.get(mealId);
       if (!meal) return [];
@@ -72,6 +80,7 @@ export function buildOverview(state: PlannerState, me: Member, today: string): O
     members: state.members,
     today,
     days,
+    recipes: [...state.meals].sort((left, right) => left.name.localeCompare(right.name, "nl")),
     shopping: buildShoppingList(state, today, endOfWeek(today)),
     emergency: {
       daysCovered: fullDaysCovered(state),
@@ -82,7 +91,6 @@ export function buildOverview(state: PlannerState, me: Member, today: string): O
     },
     pantry: state.pantry,
     stockCount: {
-      canManage: me.managesStock === true,
       lastFullCountOn: lastFullCountOn(state),
       due: stockCountIsDue(state, today),
     },

@@ -84,3 +84,23 @@ progress { width: 100%; height: 0.6rem; accent-color: var(--green); margin: 0.4r
 .toggle button.on { background: var(--green); border-color: var(--green); color: white; }
 .toggle button.off { background: var(--red); border-color: var(--red); color: white; }
 .lines li > span:last-child { white-space: nowrap; }
+.schedule { display: flex; flex-direction: column; gap: 0.5rem; }
+.segmented { display: flex; }
+.segmented button { flex: 1; min-height: 2.5rem; border: 1px solid #c9c6ba; background: white; color: var(--ink); border-left-width: 0; }
+.segmented button:first-child { border-left-width: 1px; border-radius: 10px 0 0 10px; }
+.segmented button:last-child { border-radius: 0 10px 10px 0; }
+.segmented button.on { background: var(--green); border-color: var(--green); color: white; font-weight: 600; }
+.chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.chip { flex: 1; min-height: 2.5rem; padding: 0 0.6rem; border-radius: 999px; border: 1px solid var(--red); background: var(--red-soft); color: var(--red); font-size: 0.9rem; white-space: nowrap; }
+.chip.on { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+button.link { border: 0; background: none; color: var(--green); text-decoration: underline; padding: 0.2rem 0 0.7rem; font-size: 0.92rem; }
+.week-row { padding: 0.6rem 0; border-top: 1px solid #eeebe2; }
+.week-row:first-child { border-top: 0; padding-top: 0; }
+.week-row strong { display: block; margin-bottom: 0.35rem; }
+.suggestions { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+.suggestions button { width: 100%; text-align: left; padding: 0.6rem 0.2rem; border: 0; border-top: 1px solid #eeebe2; background: none; color: var(--ink); }
+.suggestions small { display: block; color: var(--muted); }
+textarea { display: block; width: 100%; margin-top: 0.2rem; padding: 0.5rem 0.6rem; font: inherit; border: 1px solid #c9c6ba; border-radius: 10px; }
+form.card label { margin-top: 0.6rem; }
+.filter { margin: 0.75rem 0; }
+.tabs button { font-size: 0.85rem; padding: 0 0.2rem; }

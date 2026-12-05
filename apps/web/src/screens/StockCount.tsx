@@ -31,13 +31,9 @@ export function StockCount({
     return (
       <>
         <h3>Voorraadtelling</h3>
-        <div className={`card ${stockCount.due && stockCount.canManage ? "status bad" : ""}`}>
+        <div className={`card ${stockCount.due ? "status bad" : ""}`}>
           <p>Laatste volledige telling: {formatDate(stockCount.lastFullCountOn)}</p>
-          {stockCount.canManage ? (
-            <button className="primary active wide" onClick={() => setCounting(true)}>Voorraad tellen</button>
-          ) : (
-            <p className="muted">Alleen {overview.members.find((member) => member.managesStock)?.displayName ?? "de beheerder"} werkt de voorraad bij.</p>
-          )}
+          <button className="primary active wide" onClick={() => setCounting(true)}>Voorraad tellen</button>
         </div>
         <h3>Noodvoorraad</h3>
         <article className="card">

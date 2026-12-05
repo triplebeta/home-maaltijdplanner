@@ -2,13 +2,11 @@
  "members": [
   {
    "id": "jeroen",
-   "displayName": "Jeroen",
-   "managesStock": true
+   "displayName": "Jeroen"
   },
   {
    "id": "femke",
-   "displayName": "Femke",
-   "managesStock": false
+   "displayName": "Femke"
   }
  ],
  "meals": [

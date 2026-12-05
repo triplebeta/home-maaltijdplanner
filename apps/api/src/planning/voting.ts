@@ -1,3 +1,4 @@
+import { membersEating } from "./schedule";
 import { DayPlan, DomainError, Member, MemberId, PlannerState } from "./types";
 
 export function findDay(state: PlannerState, date: string): DayPlan {
@@ -18,14 +19,14 @@ export function retractVote(state: PlannerState, date: string, memberId: MemberI
   delete findDay(state, date).votes[memberId];
 }
 
-/** A meal is agreed upon once every household member voted for the same option. */
+/** A meal is agreed upon once every member who eats at home that day voted for the same option. */
 export function agreedMealId(day: DayPlan, members: Member[]): string | null {
-  const picks = members.map((member) => day.votes[member.id]);
+  const picks = membersEating(day, members).map((member) => day.votes[member.id]);
   const first = picks[0];
   if (!first || picks.some((pick) => pick !== first)) return null;
   return first;
 }
 
 export function membersWithoutVote(day: DayPlan, members: Member[]): Member[] {
-  return members.filter((member) => !day.votes[member.id]);
+  return membersEating(day, members).filter((member) => !day.votes[member.id]);
 }

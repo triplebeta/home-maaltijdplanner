@@ -8,8 +8,7 @@ const SLOT_LABELS = { breakfast: "Ontbijt", lunch: "Lunch", dinner: "Diner" } as
 export function EmergencyScreen({ overview, run }: { overview: Overview; run: Run }) {
   const { emergency } = overview;
   const sufficient = emergency.daysCovered >= emergency.requiredDays;
-  const [countRequested, setCounting] = useState(false);
-  const counting = countRequested && overview.stockCount.canManage;
+  const [counting, setCounting] = useState(false);
   const stockCount = <StockCount overview={overview} run={run} counting={counting} setCounting={setCounting} />;
   if (counting) return <section>{stockCount}</section>;
   return (

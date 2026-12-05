@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { api, DayView, euro, Overview } from "../api";
 import type { Run } from "../App";
+import { DaySchedule, WeekSchedule } from "./Schedule";
+import { RecipePicker } from "./RecipePicker";
 
 const SWIPE_THRESHOLD_PX = 60;
 
@@ -19,6 +21,7 @@ function dayTitle(day: DayView, today: string): string {
 export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
   const [index, setIndex] = useState(() => startIndex(overview));
   const touchStartX = useRef<number | null>(null);
+  const [showWeek, setShowWeek] = useState(false);
   const day = overview.days[index];
   if (!day) return <p className="empty">Er is nog geen weekmenu.</p>;
 
@@ -46,6 +49,12 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
         <button aria-label="Volgende dag" disabled={index === overview.days.length - 1} onClick={() => move(1)}>›</button>
       </div>
 
+      <DaySchedule overview={overview} day={day} run={run} />
+      <button className="link" onClick={() => setShowWeek((shown) => !shown)}>
+        {showWeek ? "Weekrooster sluiten" : "Weekrooster aanpassen"}
+      </button>
+      {showWeek && <WeekSchedule overview={overview} run={run} />}
+
       {day.override ? (
         <div className="card decided">
           <p className="badge">Iets anders</p>
@@ -64,14 +73,14 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
               <article key={option.meal.id} className={`card ${option.meal.id === day.agreedMealId ? "decided" : ""}`}>
                 <h3>{option.meal.name}</h3>
                 <p className="muted">
-                  {option.meal.minutes} min · {euro(option.meal.estimatedTotalEuro)} totaal
+                  {option.meal.minutes} min · {option.meal.estimatedTotalEuro > 0 ? `${euro(option.meal.estimatedTotalEuro)} totaal` : "prijs onbekend"}
                   {option.meal.vegetarian ? " · vega" : ""}
                 </p>
                 {missing.length === 0 ? (
                   <p className="ok">Alles is in huis</p>
                 ) : (
                   <p className="missing">
-                    Nog halen bij {stores.join(", ")} ({euro(option.missingEuro)}): {missing.map((ingredient) => ingredient.item).join(", ")}
+                    Nog halen bij {stores.join(", ")}{option.missingEuro > 0 ? ` (${euro(option.missingEuro)})` : ""}: {missing.map((ingredient) => ingredient.item).join(", ")}
                   </p>
                 )}
                 {option.meal.note && <p className="muted">{option.meal.note}</p>}
@@ -89,6 +98,13 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
               </article>
             );
           })}
+          <div className="card">
+            <RecipePicker
+              label="Zelf een gerecht plannen"
+              recipes={overview.recipes}
+              onPick={(recipe) => run(() => api.planMeal(day.date, recipe.id))}
+            />
+          </div>
           <OtherMealForm overview={overview} day={day} run={run} />
         </>
       )}

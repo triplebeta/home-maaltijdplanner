@@ -5,10 +5,5 @@ import { PlannerState } from "./types";
 export function upgradeState(state: PlannerState): PlannerState {
   const defaults = seed as PlannerState;
   state.pantry ??= structuredClone(defaults.pantry);
-  if (!state.members.some((member) => member.managesStock)) {
-    for (const member of state.members) {
-      member.managesStock = defaults.members.find((candidate) => candidate.id === member.id)?.managesStock ?? false;
-    }
-  }
   return state;
 }

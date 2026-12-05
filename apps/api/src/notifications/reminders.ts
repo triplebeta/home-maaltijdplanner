@@ -34,7 +34,7 @@ export function dailyReminders(state: PlannerState, today: string): AddressedMes
   }
   // Once a week at most, so an overdue count does not nag every day.
   if (stockCountIsDue(state, today) && new Date(`${today}T00:00:00Z`).getUTCDay() === 6) {
-    for (const member of state.members.filter((candidate) => candidate.managesStock)) {
+    for (const member of state.members) {
       reminders.push({
         memberId: member.id,
         message: { title: "Tijd voor de voorraadtelling", body: "Loop de voorraad even na in de app.", url: "/?tab=emergency" },

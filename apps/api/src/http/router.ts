@@ -33,6 +33,18 @@ const stockBody = z.object({
   currentQuantity: z.number().min(0).max(1000),
   bestBefore: isoDate.nullable(),
 });
+const scheduleBody = z.object({
+  workLocation: z.enum(["home", "office", "off"]),
+  absentMemberIds: z.array(z.string().max(40)).max(10),
+});
+const plannedMealBody = z.object({ mealId: z.string().min(1).max(60) });
+const recipeBody = z.object({
+  name: z.string().trim().min(2).max(80),
+  minutes: z.number().int().min(0).max(600),
+  vegetarian: z.boolean(),
+  note: z.string().trim().max(300),
+  ingredients: z.array(z.string().trim().min(1).max(80)).max(40),
+});
 const pantryBody = z.object({ inStock: z.boolean() });
 const subscriptionBody = z.object({
   endpoint: z.string().url().max(1000),
@@ -40,7 +52,7 @@ const subscriptionBody = z.object({
 });
 
 const shortText = z.string().trim().min(1).max(200);
-const mealId = z.string().regex(/^[a-z0-9-]{1,40}$/);
+const mealId = z.string().regex(/^[a-z0-9-]{1,60}$/);
 const weekBody = z.object({
   meals: z
     .array(
@@ -72,6 +84,7 @@ const weekBody = z.object({
         weekday: z.string().trim().min(1).max(20),
         context: z.string().max(200),
         optionMealIds: z.array(mealId).min(1).max(3),
+        workLocation: z.enum(["home", "office", "off"]).optional(),
       }),
     )
     .min(1)
@@ -109,6 +122,19 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
         const input = stockBody.parse(body);
         return { status: 200, body: await service.verifyStock(me, id ?? "", input.currentQuantity, input.bestBefore) };
       }
+      case "PUT days/:id/schedule": {
+        const input = scheduleBody.parse(body);
+        return {
+          status: 200,
+          body: await service.setDaySchedule(me, isoDate.parse(id), input.workLocation, input.absentMemberIds),
+        };
+      }
+      case "PUT days/:id/planned-meal":
+        return { status: 200, body: await service.planMeal(me, isoDate.parse(id), plannedMealBody.parse(body).mealId) };
+      case "POST recipes":
+        return { status: 200, body: await service.saveRecipe(me, recipeBody.parse(body)) };
+      case "PUT recipes/:id":
+        return { status: 200, body: await service.saveRecipe(me, recipeBody.parse(body), id) };
       case "PUT pantry/:id":
         return { status: 200, body: await service.setPantryItem(me, id ?? "", pantryBody.parse(body).inStock) };
       case "GET push/:id":
@@ -147,8 +173,7 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
         return { status: 400, body: { error: "Invalid request", details: error.issues.map((issue) => issue.message) } };
       }
       if (error instanceof DomainError) {
-        const status = { not_found: 404, invalid: 400, forbidden: 403 }[error.kind];
-        return { status, body: { error: error.message } };
+        return { status: error.kind === "not_found" ? 404 : 400, body: { error: error.message } };
       }
       console.error("Unhandled error while handling API request", request.method, request.path, error);
       return { status: 500, body: { error: "Unexpected server error" } };

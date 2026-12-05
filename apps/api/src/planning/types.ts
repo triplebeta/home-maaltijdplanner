@@ -3,8 +3,6 @@ export type MemberId = string;
 export interface Member {
   id: MemberId;
   displayName: string;
-  /** Only this member may update stock quantities. */
-  managesStock?: boolean;
 }
 
 export interface Ingredient {
@@ -31,6 +29,9 @@ export interface MealOverride {
   emergencyMealIds: string[];
 }
 
+/** Where the member with a commute works that day; it determines dinner time and cooking time. */
+export type WorkLocation = "home" | "office" | "off";
+
 export interface DayPlan {
   date: string;
   weekday: string;
@@ -38,6 +39,9 @@ export interface DayPlan {
   optionMealIds: string[];
   votes: Record<MemberId, string>;
   override: MealOverride | null;
+  workLocation?: WorkLocation;
+  /** Members who do not eat at home that day. */
+  absentMemberIds?: MemberId[];
 }
 
 export interface StockItem {
@@ -92,7 +96,7 @@ export interface PlannerState {
 export class DomainError extends Error {
   constructor(
     message: string,
-    public readonly kind: "not_found" | "invalid" | "forbidden",
+    public readonly kind: "not_found" | "invalid",
   ) {
     super(message);
   }

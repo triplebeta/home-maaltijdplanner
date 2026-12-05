@@ -1,13 +1,7 @@
-import { DomainError, Member, PlannerState, StockItem } from "../planning/types";
+import { DomainError, PlannerState, StockItem } from "../planning/types";
 
 export const REQUIRED_DAYS_COVERED = 3;
 export const DAYS_BETWEEN_STOCK_COUNTS = 30;
-
-export function assertManagesStock(member: Member): void {
-  if (!member.managesStock) {
-    throw new DomainError(`Member ${member.id} is not allowed to update the stock`, "forbidden");
-  }
-}
 
 export function setPantryItem(state: PlannerState, itemId: string, inStock: boolean, verifiedOn: string): void {
   const item = state.pantry.find((candidate) => candidate.id === itemId);

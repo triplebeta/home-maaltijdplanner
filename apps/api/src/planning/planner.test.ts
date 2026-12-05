@@ -8,6 +8,8 @@ import seed from "../seed/seed.json";
 import { buildShoppingList } from "../shopping/shoppingList";
 import { recordOtherMeal, clearOtherMeal } from "./override";
 import { PlannerService } from "./plannerService";
+import { planMeal, saveRecipe } from "./recipes";
+import { setDaySchedule } from "./schedule";
 import { stockCountIsDue } from "../emergencyStock/stock";
 import { PlannerState } from "./types";
 import { importWeek } from "./weekImport";
@@ -100,6 +102,34 @@ describe("stock count", () => {
   });
 });
 
+describe("schedule and own recipes", () => {
+  it("given a member eats elsewhere, when the other votes, then the meal is agreed and only that member is reminded", () => {
+    const state = freshState();
+    setDaySchedule(state, "2026-12-08", "office", ["jeroen"]);
+    expect(dailyReminders(state, "2026-12-08").map((reminder) => reminder.memberId)).toEqual(["femke"]);
+    castVote(state, "2026-12-08", "femke", "m06");
+    expect(agreedMealId(findDay(state, "2026-12-08"), state.members)).toBe("m06");
+  });
+
+  it("given a work location change, when saved, then the day context follows", () => {
+    const state = freshState();
+    setDaySchedule(state, "2026-12-07", "office", []);
+    expect(findDay(state, "2026-12-07").context).toContain("kantoordag");
+  });
+
+  it("given a new recipe, when planned on a day, then it is an option with the member's vote", () => {
+    const state = freshState();
+    const recipeId = saveRecipe(state, { name: "Erwtensoep", minutes: 60, vegetarian: false, note: "", ingredients: ["spliterwten", "Ui", "rookworst"] });
+    const recipe = state.meals.find((meal) => meal.id === recipeId)!;
+    expect(recipe.ingredients.map((ingredient) => ingredient.missing)).toEqual([true, false, true]);
+    planMeal(state, "2026-12-09", "jeroen", recipeId);
+    const day = findDay(state, "2026-12-09");
+    expect(day.optionMealIds[0]).toBe(recipeId);
+    expect(day.votes.jeroen).toBe(recipeId);
+    expect(() => saveRecipe(state, { name: "erwtensoep", minutes: 1, vegetarian: false, note: "", ingredients: [] })).toThrow(/bestaat al/);
+  });
+});
+
 describe("week import", () => {
   const week = {
     meals: [{ id: "n01", name: "Nieuwe soep", tags: [], minutes: 20, vegetarian: true, note: "", estimatedTotalEuro: 4, ingredients: [] }],
@@ -157,7 +187,7 @@ describe("http router", () => {
       headers: principal("femke@example.org"),
       body: { inStock: false },
     });
-    expect(femkeCounts.status).toBe(403);
+    expect(femkeCounts.status).toBe(200);
     const state = await router()({ method: "GET", path: "jobs/state", headers: { "x-job-secret": "secret" }, body: null });
     expect(state.status).toBe(200);
     expect(state.body).not.toHaveProperty("pushSubscriptions");

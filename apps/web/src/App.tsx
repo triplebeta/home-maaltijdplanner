@@ -3,14 +3,16 @@ import { api, devMember, Overview, setDevMember } from "./api";
 import { enablePush } from "./push";
 import { DayScreen } from "./screens/DayScreen";
 import { EmergencyScreen } from "./screens/EmergencyScreen";
+import { RecipesScreen } from "./screens/RecipesScreen";
 import { ShoppingScreen } from "./screens/ShoppingScreen";
 
-type Tab = "day" | "shopping" | "emergency";
+type Tab = "day" | "shopping" | "emergency" | "recipes";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "day", label: "Eten" },
   { id: "shopping", label: "Boodschappen" },
   { id: "emergency", label: "Voorraad" },
+  { id: "recipes", label: "Recepten" },
 ];
 
 function initialTab(): Tab {
@@ -75,6 +77,7 @@ export function App() {
         {tab === "day" && <DayScreen overview={overview} run={run} />}
         {tab === "shopping" && <ShoppingScreen overview={overview} />}
         {tab === "emergency" && <EmergencyScreen overview={overview} run={run} />}
+        {tab === "recipes" && <RecipesScreen overview={overview} run={run} />}
       </main>
       <nav className="tabs">
         {TABS.map((item) => (
