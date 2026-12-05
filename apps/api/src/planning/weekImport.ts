@@ -2,7 +2,7 @@ import { DayPlan, DomainError, Meal, PlannerState } from "./types";
 
 export interface WeekImport {
   meals: Meal[];
-  days: Pick<DayPlan, "date" | "weekday" | "context" | "optionMealIds" | "workLocation">[];
+  days: Pick<DayPlan, "date" | "weekday" | "context" | "optionMealIds" | "cookingTime">[];
 }
 
 const DAYS_OF_HISTORY_KEPT = 14;

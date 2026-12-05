@@ -33,8 +33,12 @@ const stockBody = z.object({
   currentQuantity: z.number().min(0).max(1000),
   bestBefore: isoDate.nullable(),
 });
+const cookingTimeValue = z.enum(["little", "normal", "much"]);
+const freezerBatchBody = z.object({ mealId: z.string().min(1).max(60), meals: z.number().int().min(0).max(20) });
+const fromFreezerBody = z.object({ mealId: z.string().min(1).max(60), used: z.boolean() });
+const freezerStockBody = z.object({ meals: z.number().int().min(0).max(50) });
 const scheduleBody = z.object({
-  workLocation: z.enum(["home", "office", "off"]),
+  cookingTime: z.record(z.string().max(40), cookingTimeValue),
   absentMemberIds: z.array(z.string().max(40)).max(10),
 });
 const plannedMealBody = z.object({ mealId: z.string().min(1).max(60) });
@@ -91,7 +95,7 @@ const weekBody = z.object({
         weekday: z.string().trim().min(1).max(20),
         context: z.string().max(200),
         optionMealIds: z.array(mealId).min(1).max(3),
-        workLocation: z.enum(["home", "office", "off"]).optional(),
+        cookingTime: z.record(z.string().max(40), cookingTimeValue).optional(),
       }),
     )
     .min(1)
@@ -137,9 +141,19 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
         const input = scheduleBody.parse(body);
         return {
           status: 200,
-          body: await service.setDaySchedule(me, isoDate.parse(id), input.workLocation, input.absentMemberIds),
+          body: await service.setDaySchedule(me, isoDate.parse(id), input.cookingTime, input.absentMemberIds),
         };
       }
+      case "PUT days/:id/freezer-batch": {
+        const input = freezerBatchBody.parse(body);
+        return { status: 200, body: await service.setFreezerBatch(me, isoDate.parse(id), input.mealId, input.meals) };
+      }
+      case "PUT days/:id/from-freezer": {
+        const input = fromFreezerBody.parse(body);
+        return { status: 200, body: await service.eatFromFreezer(me, isoDate.parse(id), input.mealId, input.used) };
+      }
+      case "PUT freezer/:id":
+        return { status: 200, body: await service.setFreezerStock(me, id ?? "", freezerStockBody.parse(body).meals) };
       case "PUT days/:id/planned-meal":
         return { status: 200, body: await service.planMeal(me, isoDate.parse(id), plannedMealBody.parse(body).mealId) };
       case "POST recipes":

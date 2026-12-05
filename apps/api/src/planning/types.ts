@@ -33,8 +33,8 @@ export interface MealOverride {
   emergencyMealIds: string[];
 }
 
-/** Where the member with a commute works that day; it determines dinner time and cooking time. */
-export type WorkLocation = "home" | "office" | "off";
+/** How much time a member has to cook on a day. */
+export type CookingTime = "little" | "normal" | "much";
 
 export interface DayPlan {
   date: string;
@@ -43,7 +43,11 @@ export interface DayPlan {
   optionMealIds: string[];
   votes: Record<MemberId, string>;
   override: MealOverride | null;
-  workLocation?: WorkLocation;
+  cookingTime?: Record<MemberId, CookingTime>;
+  /** Extra meals of a recipe cooked that day for the freezer. */
+  freezerBatch?: { mealId: string; meals: number } | null;
+  /** Recipe eaten from the freezer that day, so it needs no shopping and little cooking. */
+  usedFreezerMealId?: string | null;
   /** Members who do not eat at home that day. */
   absentMemberIds?: MemberId[];
 }
@@ -94,6 +98,8 @@ export interface PlannerState {
   emergencyStock: StockItem[];
   emergencyMeals: EmergencyMeal[];
   pantry: PantryItem[];
+  /** Complete home-cooked meals in the freezer, per recipe id; one meal feeds the household once. */
+  freezer: Record<string, number>;
   pushSubscriptions: StoredPushSubscription[];
 }
 

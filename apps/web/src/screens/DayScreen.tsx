@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { api, DayView, euro, Overview } from "../api";
 import type { Run } from "../App";
-import { DaySchedule, WeekSchedule } from "./Schedule";
+import { COOKING_TIME_TEXT, DaySchedule, WeekSchedule } from "./Schedule";
 import { RecipePicker } from "./RecipePicker";
 import { Stars } from "./Stars";
 
@@ -45,7 +45,7 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
         <button aria-label="Vorige dag" disabled={index === 0} onClick={() => move(-1)}>‹</button>
         <div>
           <h2>{dayTitle(day, overview.today)}</h2>
-          <p className="muted">{day.context}</p>
+          <p className="muted">{COOKING_TIME_TEXT[day.availableCookingTime]}</p>
         </div>
         <button aria-label="Volgende dag" disabled={index === overview.days.length - 1} onClick={() => move(1)}>›</button>
       </div>
@@ -75,7 +75,7 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
               <article key={option.meal.id} className={`card ${option.meal.id === day.agreedMealId ? "decided" : ""}`}>
                 <h3>{option.meal.name}</h3>
                 <p className="muted">
-                  {option.meal.minutes} min · {option.meal.estimatedTotalEuro > 0 ? `${euro(option.meal.estimatedTotalEuro)} totaal` : "prijs onbekend"}
+                  {option.minutes} min · {option.meal.estimatedTotalEuro > 0 ? `${euro(option.meal.estimatedTotalEuro)} totaal` : "prijs onbekend"}
                   {option.meal.vegetarian ? " · vega" : ""}
                 </p>
                 {missing.length === 0 ? (
@@ -83,6 +83,12 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
                 ) : (
                   <p className="missing">
                     Nog halen bij {stores.join(", ")}{option.missingEuro > 0 ? ` (${euro(option.missingEuro)})` : ""}: {missing.map((ingredient) => ingredient.item).join(", ")}
+                  </p>
+                )}
+                {(option.frozenMeals > 0 || !option.fitsCookingTime) && (
+                  <p>
+                    {option.frozenMeals > 0 && <span className="pill frozen">{option.frozenMeals}× in de vriezer</span>}
+                    {!option.fitsCookingTime && <span className="pill warn">Duurt langer dan de kooktijd</span>}
                   </p>
                 )}
                 {option.meal.note && <p className="muted">{option.meal.note}</p>}
@@ -95,6 +101,9 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
                     {mine ? "Mijn keuze ✓" : "Kies deze"}
                   </button>
                 </div>
+                {(mine || option.meal.id === day.agreedMealId) && (
+                  <FreezerControls day={day} mealId={option.meal.id} frozenMeals={option.frozenMeals} run={run} />
+                )}
                 <div className="card-footer">
                   <button className="link remove" onClick={() => run(() => api.removeOption(day.date, option.meal.id))}>
                     Verwijder dit maaltijdvoorstel
@@ -159,5 +168,30 @@ function OtherMealForm({ overview, day, run }: { overview: Overview; day: DayVie
         <button type="submit" className="primary">Opslaan</button>
       </div>
     </form>
+  );
+}
+
+/** Cooking extra meals for the freezer, or eating this meal from the freezer, for a chosen option. */
+function FreezerControls({ day, mealId, frozenMeals, run }: { day: DayView; mealId: string; frozenMeals: number; run: Run }) {
+  const extra = day.freezerBatch?.mealId === mealId ? day.freezerBatch.meals : 0;
+  const fromFreezer = day.usedFreezerMealId === mealId;
+  return (
+    <div className="freezer">
+      {!fromFreezer && (
+        <div className="freezer-row">
+          <span>Extra maaltijden voor de vriezer</span>
+          <div className="mini-stepper">
+            <button aria-label="Minder extra maaltijden" disabled={extra === 0} onClick={() => run(() => api.setFreezerBatch(day.date, mealId, extra - 1))}>−</button>
+            <strong>{extra}</strong>
+            <button aria-label="Meer extra maaltijden" onClick={() => run(() => api.setFreezerBatch(day.date, mealId, extra + 1))}>+</button>
+          </div>
+        </div>
+      )}
+      {(fromFreezer || (frozenMeals > 0 && extra === 0)) && (
+        <button className={fromFreezer ? "chip on" : "chip neutral"} aria-pressed={fromFreezer} onClick={() => run(() => api.eatFromFreezer(day.date, mealId, !fromFreezer))}>
+          {fromFreezer ? "We eten deze uit de vriezer ✓" : "Eet deze uit de vriezer"}
+        </button>
+      )}
+    </div>
   );
 }

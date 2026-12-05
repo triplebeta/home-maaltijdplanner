@@ -5,9 +5,11 @@ import { ConcurrentUpdateError, PlannerStateRepository } from "../persistence/pl
 import { buildOverview, Overview } from "./overview";
 import { clearOtherMeal, recordOtherMeal } from "./override";
 import { chooseForEmergencies, clearRating, planMeal, rateMeal, RecipeInput, removeOption, saveRecipe } from "./recipes";
+import { eatFromFreezer, setFreezerBatch, setFreezerStock } from "./freezer";
+import { adaptProposals } from "./proposals";
 import { setDaySchedule } from "./schedule";
 import { upgradeState } from "./stateUpgrade";
-import { Member, MemberId, PlannerState, StoredPushSubscription, WorkLocation } from "./types";
+import { Member, MemberId, PlannerState, StoredPushSubscription, CookingTime } from "./types";
 import { importWeek, WeekImport } from "./weekImport";
 import { agreedMealId, castVote, findDay, retractVote } from "./voting";
 
@@ -72,8 +74,31 @@ export class PlannerService {
     return buildOverview(state, me, this.clock.today());
   }
 
-  async setDaySchedule(me: Member, date: string, workLocation: WorkLocation, absentMemberIds: MemberId[]): Promise<Overview> {
-    const state = await this.update((draft) => setDaySchedule(draft, date, workLocation, absentMemberIds));
+  async setDaySchedule(
+    me: Member,
+    date: string,
+    cookingTime: Record<MemberId, CookingTime>,
+    absentMemberIds: MemberId[],
+  ): Promise<Overview> {
+    const state = await this.update((draft) => {
+      setDaySchedule(draft, date, cookingTime, absentMemberIds);
+      adaptProposals(draft, findDay(draft, date));
+    });
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async setFreezerBatch(me: Member, date: string, mealId: string, meals: number): Promise<Overview> {
+    const state = await this.update((draft) => setFreezerBatch(draft, date, mealId, meals));
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async eatFromFreezer(me: Member, date: string, mealId: string, used: boolean): Promise<Overview> {
+    const state = await this.update((draft) => eatFromFreezer(draft, date, mealId, used));
+    return buildOverview(state, me, this.clock.today());
+  }
+
+  async setFreezerStock(me: Member, mealId: string, meals: number): Promise<Overview> {
+    const state = await this.update((draft) => setFreezerStock(draft, mealId, meals));
     return buildOverview(state, me, this.clock.today());
   }
 

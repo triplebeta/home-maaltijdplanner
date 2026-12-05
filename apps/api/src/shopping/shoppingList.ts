@@ -31,7 +31,7 @@ export function buildShoppingList(state: PlannerState, fromDate: string, stockDu
   for (const day of state.days) {
     if (day.date < fromDate || day.override) continue;
     const meal = state.meals.find((candidate) => candidate.id === agreedMealId(day, state.members));
-    if (!meal) continue;
+    if (!meal || day.usedFreezerMealId === meal.id) continue;
     for (const ingredient of meal.ingredients.filter((candidate) => candidate.missing)) {
       add(ingredient.store, {
         item: ingredient.item,

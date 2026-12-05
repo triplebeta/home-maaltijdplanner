@@ -1607,5 +1607,6 @@
    "inStock": true,
    "verifiedOn": null
   }
- ]
+ ],
+ "freezer": {}
 }

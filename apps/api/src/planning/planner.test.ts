@@ -10,7 +10,9 @@ import { buildShoppingList } from "../shopping/shoppingList";
 import { recordOtherMeal, clearOtherMeal } from "./override";
 import { PlannerService } from "./plannerService";
 import { clearRating, planMeal, rateMeal, removeOption, saveRecipe } from "./recipes";
-import { setDaySchedule } from "./schedule";
+import { eatFromFreezer, effectiveMinutes, minutesOn, setFreezerBatch } from "./freezer";
+import { adaptProposals } from "./proposals";
+import { availableCookingTime, setDaySchedule } from "./schedule";
 import { addStockItem, changeStockTarget, stockCountIsDue } from "../emergencyStock/stock";
 import { PlannerState } from "./types";
 import { importWeek } from "./weekImport";
@@ -106,16 +108,47 @@ describe("stock count", () => {
 describe("schedule and own recipes", () => {
   it("given a member eats elsewhere, when the other votes, then the meal is agreed and only that member is reminded", () => {
     const state = freshState();
-    setDaySchedule(state, "2026-12-08", "office", ["jeroen"]);
+    setDaySchedule(state, "2026-12-08", {}, ["jeroen"]);
     expect(dailyReminders(state, "2026-12-08").map((reminder) => reminder.memberId)).toEqual(["femke"]);
     castVote(state, "2026-12-08", "femke", "m06");
     expect(agreedMealId(findDay(state, "2026-12-08"), state.members)).toBe("m06");
   });
 
-  it("given a work location change, when saved, then the day context follows", () => {
+  it("given little cooking time, when proposals are adapted, then slow unvoted proposals are replaced", () => {
     const state = freshState();
-    setDaySchedule(state, "2026-12-07", "office", []);
-    expect(findDay(state, "2026-12-07").context).toContain("kantoordag");
+    const day = findDay(state, "2026-12-09");
+    castVote(state, "2026-12-09", "femke", "m05");
+    setDaySchedule(state, "2026-12-09", { jeroen: "little", femke: "little" }, []);
+    adaptProposals(state, day);
+    expect(day.optionMealIds).toContain("m05");
+    const others = day.optionMealIds.filter((mealId) => mealId !== "m05").map((mealId) => state.meals.find((meal) => meal.id === mealId)!);
+    expect(others.every((meal) => meal.minutes <= 20)).toBe(true);
+    expect(new Set(day.optionMealIds).size).toBe(3);
+  });
+
+  it("given a member with much time, when the other has little, then the household has much time", () => {
+    const state = freshState();
+    setDaySchedule(state, "2026-12-07", { jeroen: "little", femke: "much" }, []);
+    expect(availableCookingTime(findDay(state, "2026-12-07"), state.members)).toBe("much");
+    setDaySchedule(state, "2026-12-07", { jeroen: "little", femke: "much" }, ["femke"]);
+    expect(availableCookingTime(findDay(state, "2026-12-07"), state.members)).toBe("little");
+  });
+
+  it("given extra meals cooked for the freezer, when one is eaten later, then stock, cooking time and shopping follow", () => {
+    const state = freshState();
+    const soup = state.meals.find((meal) => meal.id === "m03")!;
+    setFreezerBatch(state, "2026-12-13", "m03", 3);
+    expect(state.freezer).toEqual({ m03: 3 });
+    expect(effectiveMinutes(state, soup)).toBe(10);
+    expect(minutesOn(state, findDay(state, "2026-12-13"), soup)).toBe(soup.minutes);
+    state.days.push({ ...findDay(state, "2026-12-13"), date: "2026-12-16", votes: { jeroen: "m03", femke: "m03" }, freezerBatch: null });
+    eatFromFreezer(state, "2026-12-16", "m03", true);
+    expect(state.freezer).toEqual({ m03: 2 });
+    const lines = buildShoppingList(state, "2026-12-14", "2026-12-20").flatMap((store) => store.lines);
+    expect(lines.some((line) => line.neededOn === "2026-12-16")).toBe(false);
+    eatFromFreezer(state, "2026-12-16", "m03", false);
+    setFreezerBatch(state, "2026-12-13", "m03", 0);
+    expect(state.freezer).toEqual({});
   });
 
   it("given a new recipe, when planned on a day, then it is an option with the member's vote", () => {

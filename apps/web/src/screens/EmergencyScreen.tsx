@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { euro, Overview } from "../api";
+import { api, euro, Overview } from "../api";
+import { RecipePicker } from "./RecipePicker";
 import type { Run } from "../App";
 import { EmergencyChoice } from "./EmergencyChoice";
 import { StockCount } from "./StockCount";
@@ -37,6 +38,26 @@ export function EmergencyScreen({ overview, run }: { overview: Overview; run: Ru
           <span className={meal.timesAvailable > 0 ? "count good" : "count bad"}>{meal.timesAvailable}×</span>
         </article>
       ))}
+
+      <h3>Maaltijden in de vriezer</h3>
+      <article className="card">
+        {overview.freezer.length === 0 && <p className="muted">Nog geen zelfgekookte maaltijden in de vriezer.</p>}
+        {overview.freezer.map((entry) => (
+          <div key={entry.mealId} className="freezer-row">
+            <span>{entry.name}</span>
+            <div className="mini-stepper">
+              <button aria-label={`Minder ${entry.name}`} onClick={() => run(() => api.setFreezerStock(entry.mealId, entry.meals - 1))}>−</button>
+              <strong>{entry.meals}</strong>
+              <button aria-label={`Meer ${entry.name}`} onClick={() => run(() => api.setFreezerStock(entry.mealId, entry.meals + 1))}>+</button>
+            </div>
+          </div>
+        ))}
+        <RecipePicker
+          label="Maaltijd toevoegen die al in de vriezer ligt"
+          recipes={overview.recipes}
+          onPick={(recipe) => run(() => api.setFreezerStock(recipe.id, (overview.freezer.find((entry) => entry.mealId === recipe.id)?.meals ?? 0) + 1))}
+        />
+      </article>
 
       <h3>Jullie noodrecepten</h3>
       {overview.recipes.filter((recipe) => recipe.emergencyChoice).length === 0 && (

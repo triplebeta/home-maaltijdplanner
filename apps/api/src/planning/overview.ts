@@ -2,9 +2,10 @@ import { emergencySuitability, EmergencySuitability } from "../emergencyStock/em
 import { fullDaysCovered, timesAvailable } from "../emergencyStock/emergencyMeals";
 import { expiringItems, lastFullCountOn, REQUIRED_DAYS_COVERED, shortfall, stockCountIsDue } from "../emergencyStock/stock";
 import { buildShoppingList, StoreShoppingList } from "../shopping/shoppingList";
-import { membersEating, workLocationOf } from "./schedule";
+import { frozenMealsAvailableOn, minutesOn } from "./freezer";
+import { availableCookingTime, cookingTimeOf, membersEating, MINUTES_LIMIT } from "./schedule";
 import { agreedMealId } from "./voting";
-import { EmergencyMeal, Meal, MealOverride, Member, PantryItem, PlannerState, StockItem, WorkLocation } from "./types";
+import { EmergencyMeal, Meal, MealOverride, Member, PantryItem, PlannerState, StockItem, CookingTime } from "./types";
 
 export type RecipeView = Meal & { emergency: EmergencySuitability };
 
@@ -12,6 +13,10 @@ export interface DayOptionView {
   meal: RecipeView;
   votedBy: string[];
   missingEuro: number;
+  /** Cooking time today, shorter when a meal of this recipe is in the freezer. */
+  minutes: number;
+  frozenMeals: number;
+  fitsCookingTime: boolean;
 }
 
 export interface DayView {
@@ -21,7 +26,10 @@ export interface DayView {
   options: DayOptionView[];
   agreedMealId: string | null;
   override: MealOverride | null;
-  workLocation: WorkLocation;
+  cookingTime: Record<string, CookingTime>;
+  availableCookingTime: CookingTime;
+  freezerBatch: { mealId: string; meals: number } | null;
+  usedFreezerMealId: string | null;
   absentMemberIds: string[];
   peopleEating: number;
 }
@@ -41,6 +49,7 @@ export interface Overview {
     expiringSoon: StockItem[];
   };
   pantry: PantryItem[];
+  freezer: { mealId: string; name: string; meals: number }[];
   stockCount: { lastFullCountOn: string | null; due: boolean };
 }
 
@@ -62,7 +71,10 @@ export function buildOverview(state: PlannerState, me: Member, today: string): O
     context: day.context,
     agreedMealId: agreedMealId(day, state.members),
     override: day.override,
-    workLocation: workLocationOf(day),
+    cookingTime: Object.fromEntries(state.members.map((member) => [member.id, cookingTimeOf(day, member.id)])),
+    availableCookingTime: availableCookingTime(day, state.members),
+    freezerBatch: day.freezerBatch ?? null,
+    usedFreezerMealId: day.usedFreezerMealId ?? null,
     absentMemberIds: day.absentMemberIds ?? [],
     peopleEating: membersEating(day, state.members).length,
     options: day.optionMealIds.flatMap((mealId) => {
@@ -73,6 +85,9 @@ export function buildOverview(state: PlannerState, me: Member, today: string): O
         {
           meal,
           votedBy: state.members.filter((member) => day.votes[member.id] === mealId).map((member) => member.id),
+          minutes: minutesOn(state, day, meal),
+          frozenMeals: frozenMealsAvailableOn(state, day, meal.id),
+          fitsCookingTime: minutesOn(state, day, meal) <= MINUTES_LIMIT[availableCookingTime(day, state.members)],
           missingEuro: Math.round(missing.reduce((total, ingredient) => total + ingredient.estimatedEuro, 0) * 100) / 100,
         },
       ];
@@ -94,6 +109,11 @@ export function buildOverview(state: PlannerState, me: Member, today: string): O
       expiringSoon: expiringItems(state.emergencyStock, today, EXPIRY_WARNING_DAYS),
     },
     pantry: state.pantry,
+    freezer: Object.entries(state.freezer).map(([mealId, meals]) => ({
+      mealId,
+      name: mealsById.get(mealId)?.name ?? mealId,
+      meals,
+    })),
     stockCount: {
       lastFullCountOn: lastFullCountOn(state),
       due: stockCountIsDue(state, today),

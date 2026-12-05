@@ -1,56 +1,58 @@
-import { api, DayView, Overview } from "../api";
+import { api, CookingTime, DayView, Overview } from "../api";
 import type { Run } from "../App";
 
-const LOCATIONS: { id: DayView["workLocation"]; label: string }[] = [
-  { id: "home", label: "Thuis" },
-  { id: "office", label: "Kantoor" },
-  { id: "off", label: "Vrij" },
+const COOKING_TIMES: { id: CookingTime; label: string }[] = [
+  { id: "little", label: "Weinig" },
+  { id: "normal", label: "Normaal" },
+  { id: "much", label: "Veel" },
 ];
+
+export const COOKING_TIME_TEXT: Record<CookingTime, string> = {
+  little: "weinig kooktijd, tot 20 min",
+  normal: "normale kooktijd, tot 35 min",
+  much: "veel kooktijd",
+};
 
 function ScheduleControls({ overview, day, run }: { overview: Overview; day: DayView; run: Run }) {
   const toggleAbsent = (memberId: string) => {
     const absent = day.absentMemberIds.includes(memberId)
       ? day.absentMemberIds.filter((id) => id !== memberId)
       : [...day.absentMemberIds, memberId];
-    void run(() => api.setSchedule(day.date, day.workLocation, absent));
+    void run(() => api.setSchedule(day.date, {}, absent));
   };
   return (
     <div className="schedule">
-      <div className="segmented" role="group" aria-label="Werkdag">
-        {LOCATIONS.map((location) => (
-          <button
-            key={location.id}
-            className={day.workLocation === location.id ? "on" : ""}
-            onClick={() => run(() => api.setSchedule(day.date, location.id, day.absentMemberIds))}
-          >
-            {location.label}
-          </button>
-        ))}
-      </div>
-      <div className="chips" role="group" aria-label="Wie eet mee">
-        {overview.members.map((member) => {
-          const eats = !day.absentMemberIds.includes(member.id);
-          return (
-            <button key={member.id} className={eats ? "chip on" : "chip"} aria-pressed={eats} onClick={() => toggleAbsent(member.id)}>
+      {overview.members.map((member) => {
+        const eats = !day.absentMemberIds.includes(member.id);
+        return (
+          <div key={member.id} className="member-row">
+            <button className={eats ? "chip on" : "chip"} aria-pressed={eats} onClick={() => toggleAbsent(member.id)}>
               {member.displayName} {eats ? "eet mee" : "eet niet mee"}
             </button>
-          );
-        })}
-      </div>
+            <div className={eats ? "segmented" : "segmented dimmed"} role="group" aria-label={`Kooktijd van ${member.displayName}`}>
+              {COOKING_TIMES.map((time) => (
+                <button
+                  key={time.id}
+                  className={day.cookingTime[member.id] === time.id ? "on" : ""}
+                  onClick={() => run(() => api.setSchedule(day.date, { [member.id]: time.id }, day.absentMemberIds))}
+                >
+                  {time.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-/** Work location and who eats at home, for the day shown. */
+/** Who eats at home and how much cooking time each member has, for the day shown. */
 export function DaySchedule(props: { overview: Overview; day: DayView; run: Run }) {
   return (
     <div className="card">
+      <p className="muted schedule-title">Tijd om te koken</p>
       <ScheduleControls {...props} />
-      {props.day.peopleEating < props.overview.members.length && (
-        <p className="muted">
-          {props.day.peopleEating === 0 ? "Niemand eet thuis." : `Koken voor ${props.day.peopleEating} persoon.`}
-        </p>
-      )}
     </div>
   );
 }

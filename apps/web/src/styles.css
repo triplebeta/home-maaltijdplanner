@@ -183,3 +183,22 @@ button.link.remove { padding: 0; }
 .emergency-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.4rem; }
 .emergency-choice .chip { flex: 0 0 auto; min-height: 2rem; font-size: 0.82rem; }
 .chip.neutral { border-color: #c9c6ba; background: white; color: var(--ink); }
+
+/* Cooking time per member and freezer meals. */
+.schedule-title { margin: 0 0 0.4rem; }
+.member-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0.5rem; align-items: center; }
+.member-row .chip { min-height: 2.4rem; font-size: 0.82rem; padding: 0 0.4rem; }
+.member-row .segmented button { min-height: 2.4rem; font-size: 0.85rem; padding: 0; }
+.segmented.dimmed { opacity: 0.4; }
+.pill.frozen { background: #e1eefb; color: #1d4f85; }
+.freezer { margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px dashed #dcd9ce; display: flex; flex-direction: column; gap: 0.4rem; }
+.freezer .chip { flex: 0 0 auto; min-height: 2.2rem; font-size: 0.85rem; }
+.freezer-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.9rem; padding: 0.15rem 0; }
+.mini-stepper { display: flex; align-items: center; gap: 0.5rem; }
+.mini-stepper button { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--green); background: var(--green-soft); color: var(--green); font-size: 1.2rem; font-weight: 700; line-height: 1; }
+.mini-stepper button:disabled { opacity: 0.35; }
+.mini-stepper strong { min-width: 1.2rem; text-align: center; }
+.card .picker { margin-top: 0.5rem; }
+.card-footer { flex-wrap: wrap; }
+button.link.remove { text-align: left; white-space: nowrap; }
+.card-footer .voters { font-size: 0.82rem; }
