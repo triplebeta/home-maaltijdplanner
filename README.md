@@ -43,4 +43,5 @@ meant to be called by a scheduler (for example a GitHub Actions cron) with the `
 
 - Prices are rough estimates; no live supermarket prices or offers yet.
 - The Azure Blob adapter and the push delivery have not been exercised against real services.
-- Receipts import and weekly plan generation are not part of the app yet; the plan comes from `apps/api/src/seed/seed.json`.
+- Receipts import is not implemented yet.
+- The app does not generate menus itself. A weekly planning job reads `GET /api/jobs/state` and posts the new week to `POST /api/jobs/week` (both require the `x-job-secret` header); the first week comes from `apps/api/src/seed/seed.json`.

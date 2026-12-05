@@ -5,6 +5,7 @@ import { ConcurrentUpdateError, PlannerStateRepository } from "../persistence/pl
 import { buildOverview, Overview } from "./overview";
 import { clearOtherMeal, recordOtherMeal } from "./override";
 import { Member, PlannerState, StoredPushSubscription } from "./types";
+import { importWeek, WeekImport } from "./weekImport";
 import { castVote, findDay, retractVote } from "./voting";
 
 const MAX_UPDATE_ATTEMPTS = 3;
@@ -92,6 +93,21 @@ export class PlannerService {
     const reminders = dailyReminders(state, this.clock.today());
     await this.deliver(state, reminders);
     return reminders.length;
+  }
+
+  /** Planner state for the weekly planning job; push subscriptions are left out. */
+  async exportState(): Promise<Omit<PlannerState, "pushSubscriptions"> & { today: string }> {
+    const { state } = await this.repository.load();
+    const { pushSubscriptions: _omitted, ...exported } = state;
+    return { ...exported, today: this.clock.today() };
+  }
+
+  async importWeek(week: WeekImport): Promise<number> {
+    const today = this.clock.today();
+    const state = await this.update((draft) => importWeek(draft, week, today));
+    const message: PushMessage = { title: "Nieuw weekmenu", body: "Kies samen wat jullie gaan eten.", url: "/" };
+    await this.deliver(state, state.members.map((member) => ({ memberId: member.id, message })));
+    return week.days.length;
   }
 
   private async deliver(state: PlannerState, messages: AddressedMessage[]): Promise<void> {

@@ -38,6 +38,45 @@ const subscriptionBody = z.object({
   keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(200) }),
 });
 
+const shortText = z.string().trim().min(1).max(200);
+const mealId = z.string().regex(/^[a-z0-9-]{1,40}$/);
+const weekBody = z.object({
+  meals: z
+    .array(
+      z.object({
+        id: mealId,
+        name: shortText,
+        tags: z.array(z.string().max(40)).max(10),
+        minutes: z.number().int().min(0).max(600),
+        vegetarian: z.boolean(),
+        note: z.string().max(300),
+        estimatedTotalEuro: z.number().min(0).max(500),
+        ingredients: z
+          .array(
+            z.object({
+              item: shortText,
+              estimatedEuro: z.number().min(0).max(500),
+              store: z.string().trim().min(1).max(40),
+              missing: z.boolean(),
+            }),
+          )
+          .max(40),
+      }),
+    )
+    .max(60),
+  days: z
+    .array(
+      z.object({
+        date: isoDate,
+        weekday: z.string().trim().min(1).max(20),
+        context: z.string().max(200),
+        optionMealIds: z.array(mealId).min(1).max(3),
+      }),
+    )
+    .min(1)
+    .max(14),
+});
+
 function secretsMatch(provided: string | undefined, expected: string): boolean {
   if (!provided || !expected) return false;
   const left = Buffer.from(provided);
@@ -83,11 +122,19 @@ export function createRouter(service: PlannerService, config: RouterConfig) {
   return async function handle(request: ApiRequest): Promise<ApiResponse> {
     const segments = request.path.split("/").filter(Boolean);
     try {
-      if (request.method === "POST" && segments.join("/") === "jobs/daily-reminder") {
+      if (segments[0] === "jobs") {
         if (!secretsMatch(request.headers["x-job-secret"], config.jobSecret)) {
           return { status: 401, body: { error: "Missing or invalid job secret" } };
         }
-        return { status: 200, body: { remindersSent: await service.sendDailyReminders() } };
+        switch (`${request.method} ${segments[1] ?? ""}`) {
+          case "POST daily-reminder":
+            return { status: 200, body: { remindersSent: await service.sendDailyReminders() } };
+          case "GET state":
+            return { status: 200, body: await service.exportState() };
+          case "POST week":
+            return { status: 200, body: { daysImported: await service.importWeek(weekBody.parse(request.body)) } };
+        }
+        return { status: 404, body: { error: `No job route for ${request.method} /api/${segments.join("/")}` } };
       }
       const me = resolveMember(request.headers, await service.members(), config.identity);
       if (!me) return { status: 403, body: { error: "Signed-in account is not a member of this household" } };

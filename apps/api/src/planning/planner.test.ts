@@ -9,6 +9,7 @@ import { buildShoppingList } from "../shopping/shoppingList";
 import { recordOtherMeal, clearOtherMeal } from "./override";
 import { PlannerService } from "./plannerService";
 import { PlannerState } from "./types";
+import { importWeek } from "./weekImport";
 import { agreedMealId, castVote, findDay } from "./voting";
 
 const freshState = (): PlannerState => structuredClone(seed) as PlannerState;
@@ -85,6 +86,25 @@ describe("daily reminders", () => {
   });
 });
 
+describe("week import", () => {
+  const week = {
+    meals: [{ id: "n01", name: "Nieuwe soep", tags: [], minutes: 20, vegetarian: true, note: "", estimatedTotalEuro: 4, ingredients: [] }],
+    days: [{ date: "2026-12-14", weekday: "maandag", context: "", optionMealIds: ["n01", "m10"] }],
+  };
+
+  it("given a new week, when imported, then days are added and old history is pruned", () => {
+    const state = freshState();
+    importWeek(state, week, "2026-12-25");
+    expect(state.days.map((day) => day.date)).toEqual(["2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14"]);
+    expect(state.meals.some((meal) => meal.id === "n01")).toBe(true);
+  });
+
+  it("given a day with an unknown meal, when imported, then the import is rejected", () => {
+    const invalid = { ...week, days: [{ ...week.days[0]!, optionMealIds: ["zzz"] }] };
+    expect(() => importWeek(freshState(), invalid, "2026-12-12")).toThrow(/unknown meals/);
+  });
+});
+
 describe("http router", () => {
   const router = () =>
     createRouter(
@@ -117,5 +137,8 @@ describe("http router", () => {
     expect(invalid.status).toBe(400);
     const job = await router()({ method: "POST", path: "jobs/daily-reminder", headers: { "x-job-secret": "nope" }, body: null });
     expect(job.status).toBe(401);
+    const state = await router()({ method: "GET", path: "jobs/state", headers: { "x-job-secret": "secret" }, body: null });
+    expect(state.status).toBe(200);
+    expect(state.body).not.toHaveProperty("pushSubscriptions");
   });
 });
