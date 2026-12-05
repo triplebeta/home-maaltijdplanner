@@ -1,6 +1,10 @@
 import { shortfall } from "../emergencyStock/stock";
 import { agreedMealId } from "../planning/voting";
+import { ingredientLine } from "../planning/ingredients";
 import { PlannerState } from "../planning/types";
+
+/** Number of people the ingredient amounts of a recipe are written for. */
+export const RECIPE_PORTIONS = 2;
 
 export interface ShoppingLine {
   item: string;
@@ -32,11 +36,14 @@ export function buildShoppingList(state: PlannerState, fromDate: string, stockDu
     if (day.date < fromDate || day.override) continue;
     const meal = state.meals.find((candidate) => candidate.id === agreedMealId(day, state.members));
     if (!meal || day.usedFreezerMealId === meal.id) continue;
+    // Recipes list amounts for two people; extra portions for the freezer need more of everything.
+    const extraPortions = day.freezerBatch?.mealId === meal.id ? day.freezerBatch.portions : 0;
+    const scale = (RECIPE_PORTIONS + extraPortions) / RECIPE_PORTIONS;
     for (const ingredient of meal.ingredients.filter((candidate) => candidate.missing)) {
       add(ingredient.store, {
-        item: ingredient.item,
-        estimatedEuro: ingredient.estimatedEuro,
-        reason: meal.name,
+        item: ingredientLine(ingredient),
+        estimatedEuro: roundEuro(ingredient.estimatedEuro * scale),
+        reason: extraPortions > 0 ? `${meal.name}, ×${String(scale).replace(".", ",")} voor ${extraPortions} extra` : meal.name,
         neededOn: day.date,
       });
     }

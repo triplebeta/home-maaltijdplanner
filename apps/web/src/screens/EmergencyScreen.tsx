@@ -39,23 +39,23 @@ export function EmergencyScreen({ overview, run }: { overview: Overview; run: Ru
         </article>
       ))}
 
-      <h3>Maaltijden in de vriezer</h3>
+      <h3>Porties in de vriezer</h3>
       <article className="card">
-        {overview.freezer.length === 0 && <p className="muted">Nog geen zelfgekookte maaltijden in de vriezer.</p>}
+        {overview.freezer.length === 0 && <p className="muted">Nog geen zelfgekookte porties in de vriezer. Eén portie is genoeg voor één persoon.</p>}
         {overview.freezer.map((entry) => (
           <div key={entry.mealId} className="freezer-row">
             <span>{entry.name}</span>
             <div className="mini-stepper">
-              <button aria-label={`Minder ${entry.name}`} onClick={() => run(() => api.setFreezerStock(entry.mealId, entry.meals - 1))}>−</button>
-              <strong>{entry.meals}</strong>
-              <button aria-label={`Meer ${entry.name}`} onClick={() => run(() => api.setFreezerStock(entry.mealId, entry.meals + 1))}>+</button>
+              <button aria-label={`Minder ${entry.name}`} onClick={() => run(() => api.setFreezerStock(entry.mealId, entry.portions - 1))}>−</button>
+              <strong>{entry.portions}</strong>
+              <button aria-label={`Meer ${entry.name}`} onClick={() => run(() => api.setFreezerStock(entry.mealId, entry.portions + 1))}>+</button>
             </div>
           </div>
         ))}
         <RecipePicker
-          label="Maaltijd toevoegen die al in de vriezer ligt"
+          label="Gerecht toevoegen dat al in de vriezer ligt"
           recipes={overview.recipes}
-          onPick={(recipe) => run(() => api.setFreezerStock(recipe.id, (overview.freezer.find((entry) => entry.mealId === recipe.id)?.meals ?? 0) + 1))}
+          onPick={(recipe) => run(() => api.setFreezerStock(recipe.id, (overview.freezer.find((entry) => entry.mealId === recipe.id)?.portions ?? 0) + 1))}
         />
       </article>
 

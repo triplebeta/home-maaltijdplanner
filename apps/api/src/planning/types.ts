@@ -7,6 +7,8 @@ export interface Member {
 
 export interface Ingredient {
   item: string;
+  /** Amount for two people, for example "400 g". */
+  quantity?: string;
   estimatedEuro: number;
   store: string;
   missing: boolean;
@@ -15,6 +17,8 @@ export interface Ingredient {
 export interface Meal {
   id: string;
   name: string;
+  /** Kind of dish, such as "pasta", "aardappel", "rijst" or "salade"; used to vary the proposals of a day. */
+  category?: string;
   tags: string[];
   minutes: number;
   vegetarian: boolean;
@@ -40,14 +44,20 @@ export interface DayPlan {
   date: string;
   weekday: string;
   context: string;
+  /** The proposals of the day, in the order every member sees them. */
   optionMealIds: string[];
-  votes: Record<MemberId, string>;
+  /** Per member, per proposal: true when approved, false when rejected. */
+  swipes: Record<MemberId, Record<string, boolean>>;
+  /** Votes from before proposals were swiped; only read when upgrading stored state. */
+  votes?: Record<MemberId, string>;
   override: MealOverride | null;
   cookingTime?: Record<MemberId, CookingTime>;
-  /** Extra meals of a recipe cooked that day for the freezer. */
-  freezerBatch?: { mealId: string; meals: number } | null;
+  /** Extra portions (one per person) of a recipe cooked that day for the freezer. */
+  freezerBatch?: { mealId: string; portions: number } | null;
   /** Recipe eaten from the freezer that day, so it needs no shopping and little cooking. */
   usedFreezerMealId?: string | null;
+  /** Portions taken out of the freezer for `usedFreezerMealId`. */
+  usedFreezerPortions?: number;
   /** Members who do not eat at home that day. */
   absentMemberIds?: MemberId[];
 }
@@ -98,8 +108,10 @@ export interface PlannerState {
   emergencyStock: StockItem[];
   emergencyMeals: EmergencyMeal[];
   pantry: PantryItem[];
-  /** Complete home-cooked meals in the freezer, per recipe id; one meal feeds the household once. */
+  /** Home-cooked portions in the freezer, per recipe id; one portion feeds one person. */
   freezer: Record<string, number>;
+  /** Version of the stored state layout; see `upgradeState`. */
+  schemaVersion?: number;
   pushSubscriptions: StoredPushSubscription[];
 }
 

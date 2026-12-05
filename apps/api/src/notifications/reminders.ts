@@ -1,5 +1,5 @@
 import { expiringItems, stockCountIsDue } from "../emergencyStock/stock";
-import { agreedMealId, membersWithoutVote } from "../planning/voting";
+import { agreedMealId, membersStillSwiping } from "../planning/voting";
 import { MemberId, PlannerState } from "../planning/types";
 import { PushMessage } from "./pushNotifier";
 
@@ -10,15 +10,15 @@ export interface AddressedMessage {
 
 const EXPIRY_REMINDER_DAYS = 14;
 
-/** Daily reminders: vote for today's dinner and use emergency stock that expires soon. */
+/** Daily reminders: swipe for today's dinner and use emergency stock that expires soon. */
 export function dailyReminders(state: PlannerState, today: string): AddressedMessage[] {
   const reminders: AddressedMessage[] = [];
   const day = state.days.find((candidate) => candidate.date === today);
   if (day && !day.override && !agreedMealId(day, state.members)) {
-    for (const member of membersWithoutVote(day, state.members)) {
+    for (const member of membersStillSwiping(day, state.members)) {
       reminders.push({
         memberId: member.id,
-        message: { title: "Wat eten we vandaag?", body: "Kies een van de drie opties.", url: "/" },
+        message: { title: "Wat eten we vandaag?", body: "Swipe door de voorstellen van vandaag.", url: "/" },
       });
     }
   }
@@ -44,8 +44,10 @@ export function dailyReminders(state: PlannerState, today: string): AddressedMes
   return reminders;
 }
 
-export function voteCastMessage(voterName: string, mealName: string, weekday: string, agreed: boolean): PushMessage {
-  const title = agreed ? `Afgesproken voor ${weekday}` : `${voterName} heeft gekozen voor ${weekday}`;
-  const body = agreed ? mealName : `${mealName}. Kies jij ook?`;
-  return { title, body, url: "/" };
+export function matchMessage(mealName: string, weekday: string): PushMessage {
+  return { title: `Match voor ${weekday}`, body: mealName, url: "/" };
+}
+
+export function startedSwipingMessage(memberName: string, weekday: string): PushMessage {
+  return { title: `${memberName} kiest voor ${weekday}`, body: "Swipe jij ook door de voorstellen?", url: "/" };
 }

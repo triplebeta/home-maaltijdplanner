@@ -7,26 +7,34 @@ export function findDay(state: PlannerState, date: string): DayPlan {
   return day;
 }
 
-export function castVote(state: PlannerState, date: string, memberId: MemberId, mealId: string): void {
+/** Records that a member approves or rejects a proposal of a day. */
+export function swipe(state: PlannerState, date: string, memberId: MemberId, mealId: string, approved: boolean): void {
   const day = findDay(state, date);
   if (!day.optionMealIds.includes(mealId)) {
     throw new DomainError(`Meal ${mealId} is not an option on ${date}`, "invalid");
   }
-  day.votes[memberId] = mealId;
+  day.swipes[memberId] = { ...day.swipes[memberId], [mealId]: approved };
 }
 
-export function retractVote(state: PlannerState, date: string, memberId: MemberId): void {
-  delete findDay(state, date).votes[memberId];
+/** Forgets what a member swiped on a day, so that member can go through the proposals again. */
+export function resetSwipes(state: PlannerState, date: string, memberId: MemberId): void {
+  delete findDay(state, date).swipes[memberId];
 }
 
-/** A meal is agreed upon once every member who eats at home that day voted for the same option. */
+export function approves(day: DayPlan, memberId: MemberId, mealId: string): boolean {
+  return day.swipes[memberId]?.[mealId] === true;
+}
+
+/** The match of a day: the first proposal that every member who eats at home that day approved. */
 export function agreedMealId(day: DayPlan, members: Member[]): string | null {
-  const picks = membersEating(day, members).map((member) => day.votes[member.id]);
-  const first = picks[0];
-  if (!first || picks.some((pick) => pick !== first)) return null;
-  return first;
+  const eating = membersEating(day, members);
+  if (eating.length === 0) return null;
+  return day.optionMealIds.find((mealId) => eating.every((member) => approves(day, member.id, mealId))) ?? null;
 }
 
-export function membersWithoutVote(day: DayPlan, members: Member[]): Member[] {
-  return membersEating(day, members).filter((member) => !day.votes[member.id]);
+/** Members eating at home who still have proposals of the day to swipe. */
+export function membersStillSwiping(day: DayPlan, members: Member[]): Member[] {
+  return membersEating(day, members).filter((member) =>
+    day.optionMealIds.some((mealId) => day.swipes[member.id]?.[mealId] === undefined),
+  );
 }

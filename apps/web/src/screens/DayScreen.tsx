@@ -1,11 +1,10 @@
-import { useRef, useState } from "react";
-import { api, DayView, euro, Overview } from "../api";
+import { useEffect, useRef, useState } from "react";
+import { api, DayView, Overview } from "../api";
 import type { Run } from "../App";
+import { MatchCard } from "./MatchCard";
 import { COOKING_TIME_TEXT, DaySchedule, WeekSchedule } from "./Schedule";
 import { RecipePicker } from "./RecipePicker";
-import { Stars } from "./Stars";
-
-const SWIPE_THRESHOLD_PX = 60;
+import { SwipeCard } from "./SwipeDeck";
 
 /** Today when it is planned, otherwise the first planned day after today, otherwise the last planned day. */
 function startIndex(overview: Overview): number {
@@ -19,28 +18,36 @@ function dayTitle(day: DayView, today: string): string {
   return day.date === today ? `Vandaag, ${label}` : label;
 }
 
+/** True from the moment a day gets its match while it is on screen, so only a fresh match is celebrated. */
+function useFreshMatch(day: DayView | undefined): boolean {
+  const seen = useRef<{ date: string; matched: boolean } | null>(null);
+  const [freshOn, setFreshOn] = useState<string | null>(null);
+  useEffect(() => {
+    if (!day) return;
+    const matched = day.agreedMealId !== null;
+    const before = seen.current;
+    if (before?.date === day.date && !before.matched && matched) setFreshOn(day.date);
+    if (!matched) setFreshOn(null);
+    seen.current = { date: day.date, matched };
+  }, [day?.date, day?.agreedMealId]);
+  return day !== undefined && freshOn === day.date;
+}
+
 export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
   const [index, setIndex] = useState(() => startIndex(overview));
-  const touchStartX = useRef<number | null>(null);
   const [showWeek, setShowWeek] = useState(false);
   const day = overview.days[index];
+  const freshMatch = useFreshMatch(day);
   if (!day) return <p className="empty">Er is nog geen weekmenu.</p>;
 
   const move = (step: number) => setIndex((current) => Math.min(overview.days.length - 1, Math.max(0, current + step)));
   const name = (memberId: string) => overview.members.find((member) => member.id === memberId)?.displayName ?? memberId;
   const agreed = day.options.find((option) => option.meal.id === day.agreedMealId);
+  const next = day.options.find((option) => option.mySwipe === null);
+  const seenCount = day.options.filter((option) => option.mySwipe !== null).length;
 
   return (
-    <section
-      onTouchStart={(event) => (touchStartX.current = event.touches[0]?.clientX ?? null)}
-      onTouchEnd={(event) => {
-        const endX = event.changedTouches[0]?.clientX;
-        if (touchStartX.current === null || endX === undefined) return;
-        const distance = endX - touchStartX.current;
-        if (Math.abs(distance) > SWIPE_THRESHOLD_PX) move(distance < 0 ? 1 : -1);
-        touchStartX.current = null;
-      }}
-    >
+    <section>
       <div className="day-nav">
         <button aria-label="Vorige dag" disabled={index === 0} onClick={() => move(-1)}>‹</button>
         <div>
@@ -51,80 +58,67 @@ export function DayScreen({ overview, run }: { overview: Overview; run: Run }) {
       </div>
 
       <div key={day.date} className="day-content">
-      <DaySchedule overview={overview} day={day} run={run} />
-      <button className="link" onClick={() => setShowWeek((shown) => !shown)}>
-        {showWeek ? "Weekrooster sluiten" : "Weekrooster aanpassen"}
-      </button>
-      {showWeek && <WeekSchedule overview={overview} run={run} />}
+        <DaySchedule overview={overview} day={day} run={run} />
+        <button className="link" onClick={() => setShowWeek((shown) => !shown)}>
+          {showWeek ? "Weekrooster sluiten" : "Weekrooster aanpassen"}
+        </button>
+        {showWeek && <WeekSchedule overview={overview} run={run} />}
 
-      {day.override ? (
-        <div className="card decided">
-          <p className="badge">Iets anders</p>
-          <h3>{day.override.description}</h3>
-          <p className="muted">Doorgegeven door {name(day.override.recordedBy)}</p>
-          <button className="ghost" onClick={() => run(() => api.backToOptions(day.date))}>Toch kiezen uit de opties</button>
-        </div>
-      ) : (
-        <>
-          {agreed && <p className="agreed">Jullie zijn het eens: {agreed.meal.name}</p>}
-          {day.options.map((option) => {
-            const mine = option.votedBy.includes(overview.me.id);
-            const missing = option.meal.ingredients.filter((ingredient) => ingredient.missing);
-            const stores = [...new Set(missing.map((ingredient) => ingredient.store))];
-            return (
-              <article key={option.meal.id} className={`card ${option.meal.id === day.agreedMealId ? "decided" : ""}`}>
-                <h3>{option.meal.name}</h3>
-                <p className="muted">
-                  {option.minutes} min · {option.meal.estimatedTotalEuro > 0 ? `${euro(option.meal.estimatedTotalEuro)} totaal` : "prijs onbekend"}
-                  {option.meal.vegetarian ? " · vega" : ""}
-                </p>
-                {missing.length === 0 ? (
-                  <p className="ok">Alles is in huis</p>
-                ) : (
-                  <p className="missing">
-                    Nog halen bij {stores.join(", ")}{option.missingEuro > 0 ? ` (${euro(option.missingEuro)})` : ""}: {missing.map((ingredient) => ingredient.item).join(", ")}
-                  </p>
-                )}
-                {(option.frozenMeals > 0 || !option.fitsCookingTime) && (
-                  <p>
-                    {option.frozenMeals > 0 && <span className="pill frozen">{option.frozenMeals}× in de vriezer</span>}
-                    {!option.fitsCookingTime && <span className="pill warn">Duurt langer dan de kooktijd</span>}
-                  </p>
-                )}
-                {option.meal.note && <p className="muted">{option.meal.note}</p>}
-                <div className="vote-row">
-                  <Stars overview={overview} meal={option.meal} run={run} />
-                  <button
-                    className={mine ? "primary active" : "primary"}
-                    onClick={() => run(() => (mine ? api.retractVote(day.date) : api.vote(day.date, option.meal.id)))}
-                  >
-                    {mine ? "Mijn keuze ✓" : "Kies deze"}
-                  </button>
-                </div>
-                {(mine || option.meal.id === day.agreedMealId) && (
-                  <FreezerControls day={day} mealId={option.meal.id} frozenMeals={option.frozenMeals} run={run} />
-                )}
-                <div className="card-footer">
-                  <button className="link remove" onClick={() => run(() => api.removeOption(day.date, option.meal.id))}>
-                    Verwijder dit maaltijdvoorstel
-                  </button>
-                  {option.votedBy.length > 0 && <span className="voters">Gekozen door {option.votedBy.map(name).join(" en ")}</span>}
-                </div>
-              </article>
-            );
-          })}
-          <div className="card">
-            <RecipePicker
-              label="Zelf een gerecht plannen"
-              recipes={overview.recipes}
-              onPick={(recipe) => run(() => api.planMeal(day.date, recipe.id))}
-            />
+        {day.override ? (
+          <div className="card decided">
+            <p className="badge">Iets anders</p>
+            <h3>{day.override.description}</h3>
+            <p className="muted">Doorgegeven door {name(day.override.recordedBy)}</p>
+            <button className="ghost" onClick={() => run(() => api.backToOptions(day.date))}>Toch kiezen uit de voorstellen</button>
           </div>
-          <OtherMealForm overview={overview} day={day} run={run} />
-        </>
-      )}
+        ) : agreed ? (
+          <MatchCard day={day} option={agreed} celebrate={freshMatch} run={run} />
+        ) : (
+          <>
+            {next ? (
+              <SwipeCard
+                key={next.meal.id}
+                option={next}
+                position={`Voorstel ${seenCount + 1} van ${day.options.length}`}
+                onDecide={(approved) => run(() => api.swipe(day.date, next.meal.id, approved))}
+              />
+            ) : (
+              <AllSeen overview={overview} day={day} run={run} />
+            )}
+            <div className="card">
+              <RecipePicker
+                label="Zelf een gerecht voorstellen"
+                recipes={overview.recipes}
+                onPick={(recipe) => run(() => api.planMeal(day.date, recipe.id))}
+              />
+            </div>
+            <OtherMealForm overview={overview} day={day} run={run} />
+          </>
+        )}
       </div>
     </section>
+  );
+}
+
+/** Shown when the member swiped every proposal of a day and there is no match (yet). */
+function AllSeen({ overview, day, run }: { overview: Overview; day: DayView; run: Run }) {
+  const approved = day.options.filter((option) => option.mySwipe).map((option) => option.meal.name);
+  const waitingFor = day.stillSwipingMemberIds
+    .filter((memberId) => memberId !== overview.me.id)
+    .map((memberId) => overview.members.find((member) => member.id === memberId)?.displayName ?? memberId);
+  return (
+    <div className="card all-seen">
+      <h3>{day.options.length === 0 ? "Er zijn geen voorstellen voor deze dag" : "Je hebt alle voorstellen gezien"}</h3>
+      {approved.length > 0 && <p className="muted">Jouw ja: {approved.join(", ")}</p>}
+      {day.options.length > 0 && (
+        <p>
+          {waitingFor.length > 0
+            ? `Nog geen match. ${waitingFor.join(" en ")} is nog aan het kiezen.`
+            : "Geen match deze keer. Swipe opnieuw of stel zelf een gerecht voor."}
+        </p>
+      )}
+      {day.options.length > 0 && <button className="primary" onClick={() => run(() => api.resetSwipes(day.date))}>Opnieuw swipen</button>}
+    </div>
   );
 }
 
@@ -168,30 +162,5 @@ function OtherMealForm({ overview, day, run }: { overview: Overview; day: DayVie
         <button type="submit" className="primary">Opslaan</button>
       </div>
     </form>
-  );
-}
-
-/** Cooking extra meals for the freezer, or eating this meal from the freezer, for a chosen option. */
-function FreezerControls({ day, mealId, frozenMeals, run }: { day: DayView; mealId: string; frozenMeals: number; run: Run }) {
-  const extra = day.freezerBatch?.mealId === mealId ? day.freezerBatch.meals : 0;
-  const fromFreezer = day.usedFreezerMealId === mealId;
-  return (
-    <div className="freezer">
-      {!fromFreezer && (
-        <div className="freezer-row">
-          <span>Extra maaltijden voor de vriezer</span>
-          <div className="mini-stepper">
-            <button aria-label="Minder extra maaltijden" disabled={extra === 0} onClick={() => run(() => api.setFreezerBatch(day.date, mealId, extra - 1))}>−</button>
-            <strong>{extra}</strong>
-            <button aria-label="Meer extra maaltijden" onClick={() => run(() => api.setFreezerBatch(day.date, mealId, extra + 1))}>+</button>
-          </div>
-        </div>
-      )}
-      {(fromFreezer || (frozenMeals > 0 && extra === 0)) && (
-        <button className={fromFreezer ? "chip on" : "chip neutral"} aria-pressed={fromFreezer} onClick={() => run(() => api.eatFromFreezer(day.date, mealId, !fromFreezer))}>
-          {fromFreezer ? "We eten deze uit de vriezer ✓" : "Eet deze uit de vriezer"}
-        </button>
-      )}
-    </div>
   );
 }

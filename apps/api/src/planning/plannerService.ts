@@ -1,17 +1,17 @@
 import { addStockItem, changeStockTarget, setPantryItem, StockTarget, verifyStockItem } from "../emergencyStock/stock";
 import { PushMessage, PushNotifier } from "../notifications/pushNotifier";
-import { AddressedMessage, dailyReminders, voteCastMessage } from "../notifications/reminders";
+import { AddressedMessage, dailyReminders, matchMessage, startedSwipingMessage } from "../notifications/reminders";
 import { ConcurrentUpdateError, PlannerStateRepository } from "../persistence/plannerStateRepository";
 import { buildOverview, Overview } from "./overview";
 import { clearOtherMeal, recordOtherMeal } from "./override";
-import { chooseForEmergencies, clearRating, planMeal, rateMeal, RecipeInput, removeOption, saveRecipe } from "./recipes";
-import { eatFromFreezer, setFreezerBatch, setFreezerStock } from "./freezer";
+import { chooseForEmergencies, clearRating, planMeal, rateMeal, RecipeInput, saveRecipe } from "./recipes";
+import { dropFreezerPlansExceptFor, eatFromFreezer, setFreezerBatch, setFreezerStock } from "./freezer";
 import { adaptProposals } from "./proposals";
 import { setDaySchedule } from "./schedule";
 import { upgradeState } from "./stateUpgrade";
 import { Member, MemberId, PlannerState, StoredPushSubscription, CookingTime } from "./types";
 import { importWeek, WeekImport } from "./weekImport";
-import { agreedMealId, castVote, findDay, retractVote } from "./voting";
+import { agreedMealId, findDay, resetSwipes, swipe } from "./voting";
 
 const MAX_UPDATE_ATTEMPTS = 3;
 
@@ -41,20 +41,48 @@ export class PlannerService {
     return buildOverview(state, me, this.clock.today());
   }
 
-  async vote(me: Member, date: string, mealId: string): Promise<Overview> {
-    const state = await this.update((draft) => castVote(draft, date, me.id, mealId));
-    const day = findDay(state, date);
-    const mealName = state.meals.find((meal) => meal.id === mealId)?.name ?? mealId;
-    const others = state.members.filter((member) => member.id !== me.id);
-    await this.deliver(
-      state,
-      others.map((member) => ({ memberId: member.id, message: voteCastMessage(me.displayName, mealName, day.weekday, agreedMealId(day, state.members) === mealId) })),
-    );
-    return buildOverview(state, me, this.clock.today());
+  async swipe(me: Member, date: string, mealId: string, approved: boolean): Promise<Overview> {
+    return this.choose(me, date, (draft) => swipe(draft, date, me.id, mealId, approved));
   }
 
-  async retractVote(me: Member, date: string): Promise<Overview> {
-    const state = await this.update((draft) => retractVote(draft, date, me.id));
+  async resetSwipes(me: Member, date: string): Promise<Overview> {
+    return this.choose(me, date, (draft) => resetSwipes(draft, date, me.id));
+  }
+
+  async planMeal(me: Member, date: string, mealId: string): Promise<Overview> {
+    return this.choose(me, date, (draft) => planMeal(draft, date, me.id, mealId));
+  }
+
+  /**
+   * Applies a change to what a member wants to eat on a day. The other members hear about a new match,
+   * or that this member started choosing while nobody else did yet.
+   */
+  private async choose(me: Member, date: string, change: (draft: PlannerState) => void): Promise<Overview> {
+    let newMatchId: string | null = null;
+    let firstToChoose = false;
+    const state = await this.update((draft) => {
+      const day = findDay(draft, date);
+      const matchBefore = agreedMealId(day, draft.members);
+      const anyoneChoseBefore = Object.values(day.swipes).some((swipes) => Object.keys(swipes).length > 0);
+      change(draft);
+      const matchAfter = agreedMealId(day, draft.members);
+      dropFreezerPlansExceptFor(draft, day, matchAfter);
+      newMatchId = matchAfter !== matchBefore ? matchAfter : null;
+      firstToChoose = !anyoneChoseBefore && Object.keys(day.swipes[me.id] ?? {}).length > 0;
+    });
+    const day = findDay(state, date);
+    const matchedMeal = state.meals.find((meal) => meal.id === newMatchId);
+    const message = matchedMeal
+      ? matchMessage(matchedMeal.name, day.weekday)
+      : firstToChoose
+        ? startedSwipingMessage(me.displayName, day.weekday)
+        : null;
+    if (message) {
+      await this.deliver(
+        state,
+        state.members.filter((member) => member.id !== me.id).map((member) => ({ memberId: member.id, message })),
+      );
+    }
     return buildOverview(state, me, this.clock.today());
   }
 
@@ -82,13 +110,15 @@ export class PlannerService {
   ): Promise<Overview> {
     const state = await this.update((draft) => {
       setDaySchedule(draft, date, cookingTime, absentMemberIds);
-      adaptProposals(draft, findDay(draft, date));
+      const day = findDay(draft, date);
+      adaptProposals(draft, day);
+      dropFreezerPlansExceptFor(draft, day, agreedMealId(day, draft.members));
     });
     return buildOverview(state, me, this.clock.today());
   }
 
-  async setFreezerBatch(me: Member, date: string, mealId: string, meals: number): Promise<Overview> {
-    const state = await this.update((draft) => setFreezerBatch(draft, date, mealId, meals));
+  async setFreezerBatch(me: Member, date: string, mealId: string, portions: number): Promise<Overview> {
+    const state = await this.update((draft) => setFreezerBatch(draft, date, mealId, portions));
     return buildOverview(state, me, this.clock.today());
   }
 
@@ -97,21 +127,8 @@ export class PlannerService {
     return buildOverview(state, me, this.clock.today());
   }
 
-  async setFreezerStock(me: Member, mealId: string, meals: number): Promise<Overview> {
-    const state = await this.update((draft) => setFreezerStock(draft, mealId, meals));
-    return buildOverview(state, me, this.clock.today());
-  }
-
-  async planMeal(me: Member, date: string, mealId: string): Promise<Overview> {
-    const state = await this.update((draft) => planMeal(draft, date, me.id, mealId));
-    const day = findDay(state, date);
-    const mealName = state.meals.find((meal) => meal.id === mealId)?.name ?? mealId;
-    await this.deliver(
-      state,
-      state.members
-        .filter((member) => member.id !== me.id)
-        .map((member) => ({ memberId: member.id, message: voteCastMessage(me.displayName, mealName, day.weekday, agreedMealId(day, state.members) === mealId) })),
-    );
+  async setFreezerStock(me: Member, mealId: string, portions: number): Promise<Overview> {
+    const state = await this.update((draft) => setFreezerStock(draft, mealId, portions));
     return buildOverview(state, me, this.clock.today());
   }
 
@@ -127,11 +144,6 @@ export class PlannerService {
 
   async chooseForEmergencies(me: Member, mealId: string, chosen: boolean): Promise<Overview> {
     const state = await this.update((draft) => chooseForEmergencies(draft, mealId, chosen));
-    return buildOverview(state, me, this.clock.today());
-  }
-
-  async removeOption(me: Member, date: string, mealId: string): Promise<Overview> {
-    const state = await this.update((draft) => removeOption(draft, date, mealId));
     return buildOverview(state, me, this.clock.today());
   }
 
