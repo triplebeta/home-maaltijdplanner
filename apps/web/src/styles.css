@@ -163,3 +163,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+button.link.target { padding: 0; font-size: 0.85rem; white-space: nowrap; }
+button.link.target.missing { color: var(--red); }
+.target-form label { margin-top: 0.5rem; }
+.target-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.7rem; }
+.count-row .target-form { box-shadow: none; background: var(--paper); margin: 0.6rem 0 0; animation: fade 0.2s ease-out both; }

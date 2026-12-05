@@ -10,7 +10,7 @@ import { recordOtherMeal, clearOtherMeal } from "./override";
 import { PlannerService } from "./plannerService";
 import { clearRating, planMeal, rateMeal, removeOption, saveRecipe } from "./recipes";
 import { setDaySchedule } from "./schedule";
-import { stockCountIsDue } from "../emergencyStock/stock";
+import { addStockItem, changeStockTarget, stockCountIsDue } from "../emergencyStock/stock";
 import { PlannerState } from "./types";
 import { importWeek } from "./weekImport";
 import { agreedMealId, castVote, findDay } from "./voting";
@@ -148,6 +148,18 @@ describe("ratings and removing options", () => {
     const day = findDay(state, "2026-12-07");
     expect(day.optionMealIds).toEqual(["m02", "m13"]);
     expect(day.votes).toEqual({});
+  });
+});
+
+describe("own stock items", () => {
+  it("given a new product with a minimum, when added, then it is on the shopping list until it is in the house", () => {
+    const state = freshState();
+    const itemId = addStockItem(state, { name: "Kaarsen", unit: "doos", targetQuantity: 2 }, "2026-12-05");
+    const lines = buildShoppingList(state, "2026-12-05", "2026-12-13").flatMap((store) => store.lines);
+    expect(lines.some((line) => line.item === "2 doos Kaarsen")).toBe(true);
+    changeStockTarget(state, itemId, { name: "Kaarsen", unit: "pak", targetQuantity: 3 });
+    expect(state.emergencyStock.find((item) => item.id === itemId)).toMatchObject({ unit: "pak", targetQuantity: 3 });
+    expect(() => addStockItem(state, { name: "kaarsen", unit: "doos", targetQuantity: 1 }, "2026-12-05")).toThrow(/staat al/);
   });
 });
 

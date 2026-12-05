@@ -50,3 +50,44 @@ export function expiringItems(stock: StockItem[], today: string, withinDays: num
   const limitDate = limit.toISOString().slice(0, 10);
   return stock.filter((item) => item.currentQuantity > 0 && item.bestBefore !== null && item.bestBefore <= limitDate);
 }
+
+export interface StockTarget {
+  name: string;
+  unit: string;
+  targetQuantity: number;
+}
+
+function assertUniqueName(state: PlannerState, name: string, exceptId?: string): void {
+  const duplicate = state.emergencyStock.find(
+    (item) => item.id !== exceptId && item.name.toLowerCase() === name.toLowerCase(),
+  );
+  if (duplicate) throw new DomainError(`"${duplicate.name}" staat al in de noodvoorraad`, "invalid");
+}
+
+/** Adds a product a member wants to keep in the emergency stock, starting with nothing in the house. */
+export function addStockItem(state: PlannerState, target: StockTarget, today: string): string {
+  assertUniqueName(state, target.name);
+  const id = `own-${globalThis.crypto.randomUUID().slice(0, 8)}`;
+  state.emergencyStock.push({
+    id,
+    ...target,
+    category: "eigen",
+    currentQuantity: 0,
+    bestBefore: null,
+    verifiedOn: today,
+    buyInWeekOf: today,
+    estimatedEuro: 0,
+    store: "AH",
+    note: "",
+  });
+  return id;
+}
+
+export function changeStockTarget(state: PlannerState, itemId: string, target: StockTarget): void {
+  const item = state.emergencyStock.find((candidate) => candidate.id === itemId);
+  if (!item) throw new DomainError(`Unknown stock item ${itemId}`, "not_found");
+  assertUniqueName(state, target.name, itemId);
+  // Keep the price per unit when the minimum changes.
+  if (item.targetQuantity > 0) item.estimatedEuro = Math.round((item.estimatedEuro / item.targetQuantity) * target.targetQuantity * 100) / 100;
+  Object.assign(item, target);
+}

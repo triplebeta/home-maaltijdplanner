@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, Overview } from "../api";
+import { api, Overview, StockTarget } from "../api";
 import type { Run } from "../App";
 
 type StockRow = Overview["emergency"]["stock"][number];
@@ -80,6 +80,15 @@ export function StockCount({
         <CountRow key={item.id} item={item} today={today} run={run} />
       ))}
 
+      <TargetForm
+        title="Product toevoegen aan de noodvoorraad"
+        submitLabel="Toevoegen"
+        initial={{ name: "", unit: "", targetQuantity: 1 }}
+        units={[...new Set(emergency.stock.map((item) => item.unit))]}
+        onSubmit={(target) => run(() => api.addStockItem(target))}
+        resetAfterSubmit
+      />
+
       <h3>Voorraadkast: is het in huis?</h3>
       <article className="card">
         {pantry.map((item) => (
@@ -100,6 +109,7 @@ export function StockCount({
 function CountRow({ item, today, run }: { item: StockRow; today: string; run: Run }) {
   const [quantityText, setQuantityText] = useState(String(item.currentQuantity));
   useEffect(() => setQuantityText(String(item.currentQuantity)), [item.currentQuantity]);
+  const [editingTarget, setEditingTarget] = useState(false);
   const checked = item.verifiedOn === today;
   const save = (quantity: number, bestBefore: string | null) =>
     run(() => api.verifyStock(item.id, Math.max(0, Math.round(quantity * 100) / 100), bestBefore));
@@ -113,8 +123,19 @@ function CountRow({ item, today, run }: { item: StockRow; today: string; run: Ru
     <article className={`card count-row ${checked ? "decided" : ""}`}>
       <div className="count-title">
         <strong>{item.name}</strong>
-        <span className={item.shortfall > 0 ? "missing" : "ok"}>doel {item.targetQuantity} {item.unit}</span>
+        <button className={`link target ${item.shortfall > 0 ? "missing" : "ok"}`} onClick={() => setEditingTarget((open) => !open)}>
+          minimaal {item.targetQuantity} {item.unit}
+        </button>
       </div>
+      {editingTarget && (
+        <TargetForm
+          title="Minimum wijzigen"
+          submitLabel="Opslaan"
+          initial={{ name: item.name, unit: item.unit, targetQuantity: item.targetQuantity }}
+          units={[item.unit]}
+          onSubmit={(target) => run(() => api.changeStockTarget(item.id, target)).then(() => setEditingTarget(false))}
+        />
+      )}
       {item.note && <p className="muted">{item.note}</p>}
       <div className="stepper">
         <button aria-label={`Minder ${item.name}`} onClick={() => save(item.currentQuantity - 1, item.bestBefore)}>−</button>
@@ -137,5 +158,65 @@ function CountRow({ item, today, run }: { item: StockRow; today: string; run: Ru
         </button>
       </div>
     </article>
+  );
+}
+
+/** Name, minimum quantity and free-text unit of an emergency stock product. */
+function TargetForm({
+  title,
+  submitLabel,
+  initial,
+  units,
+  onSubmit,
+  resetAfterSubmit = false,
+}: {
+  title: string;
+  submitLabel: string;
+  initial: StockTarget;
+  units: string[];
+  onSubmit: (target: StockTarget) => Promise<void>;
+  resetAfterSubmit?: boolean;
+}) {
+  const [name, setName] = useState(initial.name);
+  const [unit, setUnit] = useState(initial.unit);
+  const [quantity, setQuantity] = useState(String(initial.targetQuantity));
+  const listId = `units-${initial.name || "new"}`;
+  return (
+    <form
+      className="card target-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const targetQuantity = Number(quantity.replace(",", "."));
+        if (!Number.isFinite(targetQuantity) || targetQuantity <= 0) return;
+        void onSubmit({ name: name.trim(), unit: unit.trim(), targetQuantity }).then(() => {
+          if (!resetAfterSubmit) return;
+          setName("");
+          setUnit("");
+          setQuantity("1");
+        });
+      }}
+    >
+      <strong>{title}</strong>
+      <label>
+        Product
+        <input required minLength={2} maxLength={80} value={name} placeholder="Bijv. kaarsen" onChange={(event) => setName(event.target.value)} />
+      </label>
+      <div className="target-fields">
+        <label>
+          Minimaal in huis
+          <input required inputMode="decimal" value={quantity} onChange={(event) => setQuantity(event.target.value)} />
+        </label>
+        <label>
+          Eenheid
+          <input required maxLength={20} list={listId} value={unit} placeholder="pak, doos, liter" onChange={(event) => setUnit(event.target.value)} />
+          <datalist id={listId}>
+            {units.map((option) => (
+              <option key={option} value={option} />
+            ))}
+          </datalist>
+        </label>
+      </div>
+      <button type="submit" className="primary wide">{submitLabel}</button>
+    </form>
   );
 }

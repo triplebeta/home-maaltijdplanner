@@ -12,6 +12,12 @@ export interface RecipeDraft {
   ingredients: string[];
 }
 
+export interface StockTarget {
+  name: string;
+  unit: string;
+  targetQuantity: number;
+}
+
 const DEV_MEMBER_KEY = "dev-member";
 
 export function devMember(): string {
@@ -55,6 +61,8 @@ export const api = {
   rateMeal: (mealId: string, stars: number) => call<Overview>("PUT", `recipes/${mealId}/rating`, { stars }),
   clearRating: (mealId: string) => call<Overview>("DELETE", `recipes/${mealId}/rating`),
   removeOption: (date: string, mealId: string) => call<Overview>("DELETE", `days/${date}/options/${mealId}`),
+  addStockItem: (target: StockTarget) => call<Overview>("POST", "stock", target),
+  changeStockTarget: (itemId: string, target: StockTarget) => call<Overview>("PUT", `stock/${itemId}/target`, target),
   verifyStock: (itemId: string, currentQuantity: number, bestBefore: string | null) =>
     call<Overview>("PUT", `stock/${itemId}`, { currentQuantity, bestBefore }),
   setPantryItem: (itemId: string, inStock: boolean) => call<Overview>("PUT", `pantry/${itemId}`, { inStock }),

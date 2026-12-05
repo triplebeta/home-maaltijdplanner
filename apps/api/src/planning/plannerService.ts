@@ -1,4 +1,4 @@
-import { setPantryItem, verifyStockItem } from "../emergencyStock/stock";
+import { addStockItem, changeStockTarget, setPantryItem, StockTarget, verifyStockItem } from "../emergencyStock/stock";
 import { PushMessage, PushNotifier } from "../notifications/pushNotifier";
 import { AddressedMessage, dailyReminders, voteCastMessage } from "../notifications/reminders";
 import { ConcurrentUpdateError, PlannerStateRepository } from "../persistence/plannerStateRepository";
@@ -116,6 +116,19 @@ export class PlannerService {
     const today = this.clock.today();
     const state = await this.update((draft) => verifyStockItem(draft, itemId, currentQuantity, bestBefore, today));
     return buildOverview(state, me, today);
+  }
+
+  async addStockItem(me: Member, target: StockTarget): Promise<Overview> {
+    const today = this.clock.today();
+    const state = await this.update((draft) => {
+      addStockItem(draft, target, today);
+    });
+    return buildOverview(state, me, today);
+  }
+
+  async changeStockTarget(me: Member, itemId: string, target: StockTarget): Promise<Overview> {
+    const state = await this.update((draft) => changeStockTarget(draft, itemId, target));
+    return buildOverview(state, me, this.clock.today());
   }
 
   async setPantryItem(me: Member, itemId: string, inStock: boolean): Promise<Overview> {
